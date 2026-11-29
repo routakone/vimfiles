@@ -78,6 +78,11 @@ local icons = {
 
 local vimrc = vim.fn.stdpath("config") .. "/vimrc"
 vim.cmd.source(vimrc)
+-- The vimrc leaves the plugins unloaded for root, and everything below
+-- configures them.
+if not vim.o.loadplugins then
+  return
+end
 --vim.opt.shortmess:append({ W = true, I = true, c = true, C = true })
 vim.opt.showmode = false -- we have a statusline
 vim.opt.fillchars = {

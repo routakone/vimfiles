@@ -389,7 +389,8 @@ set smoothscroll
 
 let s:colors_set=0
 "Set colors only after defining `background`
-if $TERM =~# "alacritty\\|tmux\\|xterm\\|kitty" || has('gui_running')
+"The color schemes come from the plugins, so there are none without them
+if &loadplugins && ($TERM =~# "alacritty\\|tmux\\|xterm\\|kitty" || has('gui_running'))
   if !has('nvim')
     let &t_8f="\e[38;2;%ld;%ld;%ldm"
     let &t_8b="\e[48;2;%ld;%ld;%ldm"
