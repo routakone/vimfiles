@@ -2,6 +2,21 @@ local function noremap(mode, lhs, rhs, desc)
   vim.keymap.set(mode, lhs, rhs, { buffer = 0, silent = true, desc = desc })
 end
 
+-- `has` is a method or a list of them, any of which is enough. A name without
+-- a slash is short for textDocument/<name>; it has to be spelled out, as
+-- supports_method() says yes to every name it does not know.
+local function supports(client, has)
+  if type(has) == 'table' then
+    for _, method in ipairs(has) do
+      if supports(client, method) then
+        return true
+      end
+    end
+    return false
+  end
+  return client:supports_method(has:find('/') and has or 'textDocument/' .. has)
+end
+
 
 -- setup lsps
 do
@@ -42,7 +57,7 @@ do
 
       for _, value in ipairs(keys) do
         local mode = value.mode or 'n'
-        if not value.has or (value.has and client:supports_method(value.has) or client:supports_method('textDocument/' .. value.has)) then
+        if not value.has or supports(client, value.has) then
           noremap(mode, value[1], value[2], value.desc)
         end
       end
