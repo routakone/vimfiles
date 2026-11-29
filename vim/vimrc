@@ -317,13 +317,16 @@ set foldmethod=indent " event more clear than syntax
 set foldnestmax=2
 set formatoptions+=ln "Remove comment leaders when joining lines
 set formatoptions-=o " Do not put comment leader after pressing o.
-set grepformat="%f:%l:%c:%m"
-set grepprg="rg --vimgrep"
+set grepformat=%f:%l:%c:%m
+set grepprg=rg\ --vimgrep
 set hidden
 set history=1000        " keep 1000 lines of command line history
 set hlsearch
 set ignorecase "affects only tags and infercase when smartcase is on?
-set jumpoptions = "view"
+if has('nvim')
+  " Vim knows only stack
+  set jumpoptions+=view
+endif
 "set lazyredraw
 set linebreak "TOLEARN switch with ]ol
 set list
