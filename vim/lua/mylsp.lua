@@ -1,7 +1,3 @@
-local function noremap(mode, lhs, rhs, desc)
-  vim.keymap.set(mode, lhs, rhs, { buffer = 0, silent = true, desc = desc })
-end
-
 -- `has` is a method or a list of them, any of which is enough. A name without
 -- a slash is short for textDocument/<name>; it has to be spelled out, as
 -- supports_method() says yes to every name it does not know.
@@ -25,8 +21,13 @@ do
     callback = function(args)
       local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
 
+      -- The server attaches once it has started, and by then another buffer
+      -- may be the current one, so name the buffer and its windows.
+
       -- avoid flickering signcolumn when lsp is on
-      vim.api.nvim_set_option_value('signcolumn', 'yes', { win = 0 })
+      for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+        vim.api.nvim_set_option_value('signcolumn', 'yes', { win = win })
+      end
 
       local keys = {
         { "<leader>cl", function() Snacks.picker.lsp_config() end, desc = "Lsp Info" },
@@ -58,7 +59,7 @@ do
       for _, value in ipairs(keys) do
         local mode = value.mode or 'n'
         if not value.has or supports(client, value.has) then
-          noremap(mode, value[1], value[2], value.desc)
+          vim.keymap.set(mode, value[1], value[2], { buffer = args.buf, silent = true, desc = value.desc })
         end
       end
     end,
