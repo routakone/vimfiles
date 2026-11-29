@@ -102,11 +102,6 @@ require('lsp-progress').setup({
   end,
 })
 
-require('nvim-treesitter').setup({
-  indent = { enable = true },
-  highlight = { enable = true },
-})
-
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("lazyvim_treesitter", { clear = true }),
   callback = function(ev)
@@ -156,8 +151,6 @@ require('dap').set_log_level('DEBUG')
      --dark = 'macchiato'
    --}
  })
-
-require('nvim-treesitter').setup({})
 
 require('which-key').setup({
   preset = 'helix',
