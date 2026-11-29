@@ -6,7 +6,9 @@ name=${1%.git}
 name=${name%.vim}
 name=${name%.nvim}
 name=${name##*/}
-git submodule add --name "$name" "$url" vim/pack/light/opt/"$name"
+# no --name: remove_submodule.sh finds a submodule by its path, which is what git
+# names it by default
+git submodule add "$url" vim/pack/light/opt/"$name"
 
 #vim "+helptags ALL" +q
 #nvim "+helptags ALL" "+UpdateRemotePlugins" +q
