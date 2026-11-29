@@ -144,7 +144,6 @@ require('flash').setup({
 })
 
 require('dap-go').setup()
-require('dap').set_log_level('DEBUG')
 
  require('catppuccin').setup({
    --background = {
