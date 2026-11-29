@@ -9,7 +9,6 @@ export L_LIB_PATH="$L_GIT_ROOT"/lib
 # Require full paths
 vimpath="$HOME/.vim"
 nvimpath="$HOME/.config/nvim"
-vimdata="$vimpath/LDATA_HEAVY"
 modbase="$L_GIT_ROOT"/modules
 
 . "$L_LIB_PATH/install.sh"
