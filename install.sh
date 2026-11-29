@@ -3,16 +3,11 @@ set -eu
 
 cd "$(dirname "$0")"
 
-verify=--verify-signatures
-if [ "${1-}" = --force ]; then
-  verify=
-  shift
-fi
 case "${1-}" in
   checkout)
     echo "checking out submodules"
     git submodule foreach '
-      BRANCH=$(git config -f "$toplevel/.gitmodules" submodule."$name".branch || git branch -r | grep origin/HEAD | cut -d\  -f5)
+      BRANCH=$(git config -f "$toplevel/.gitmodules" submodule."$name".branch || git symbolic-ref --short refs/remotes/origin/HEAD | sed "s|^origin/||")
       git checkout "$BRANCH"
       '
     ;;
