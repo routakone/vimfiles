@@ -27,8 +27,13 @@ endfun
 
 let s:restrict = v:progname == 'rvim' || s:is_restricted_argv()
 if ! s:restrict
-  py3 import os
-  let s:restrict = py3eval('os.geteuid()') == 0
+  if has('nvim')
+    " the effective uid; starting the python provider for it takes over 100 ms
+    let s:restrict = luaeval('vim.uv.os_get_passwd().uid') == 0
+  else
+    py3 import os
+    let s:restrict = py3eval('os.geteuid()') == 0
+  endif
 endif
 
 
