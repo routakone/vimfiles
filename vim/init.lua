@@ -458,7 +458,6 @@ local lualine_opts = {
         end,
       }
     },
-    ...
   }
 }
 
