@@ -79,6 +79,7 @@ if &loadplugins
     packadd! plenary
     packadd! nvim-dap
     packadd! nvim-dap-go
+    packadd! blink.lib
     packadd! blink.cmp
     packadd! which-key
     packadd! snacks

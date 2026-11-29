@@ -1,11 +1,18 @@
 install() {
   cd vim/pack/light/opt/blink.cmp/
-  # Rebuild the native library when the plugin has been updated, not only
-  # when it has never been built.
-  local rev
+  # blink.cmp's own build() finds its checkout and commit through a .git
+  # directory. In a submodule .git is a file, so build by hand and put the
+  # library where blink.lib looks for one without a commit suffix.
+  # Rebuild when the plugin has been updated, not only when it has never been
+  # built.
+  local rev lib=lib/libblink_cmp_fuzzy.so
   rev=$(git rev-parse HEAD)
-  if [ ! -d target ] || [ "$(cat target/.built-rev 2> /dev/null)" != "$rev" ]; then
+  if [ ! -e "$lib" ] || [ "$(cat lib/.built-rev 2> /dev/null)" != "$rev" ]; then
     cargo build --release --target-dir target
-    printf '%s\n' "$rev" > target/.built-rev
+    mkdir -p lib
+    # rename into place: a running nvim may have the old library mapped
+    cp target/release/libblink_cmp_fuzzy.so "$lib.new"
+    mv -f "$lib.new" "$lib"
+    printf '%s\n' "$rev" > lib/.built-rev
   fi
 }

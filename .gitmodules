@@ -64,7 +64,6 @@
 [submodule "vim/pack/light/opt/blink.cmp"]
 	path = vim/pack/light/opt/blink.cmp
 	url = https://github.com/saghen/blink.cmp.git
-	branch = v1
 [submodule "vim/pack/light/opt/which-key"]
 	path = vim/pack/light/opt/which-key
 	url = https://github.com/folke/which-key.nvim.git
@@ -125,3 +124,6 @@
 [submodule "vim/pack/light/opt/bufferline"]
 	path = vim/pack/light/opt/bufferline
 	url = https://github.com/akinsho/bufferline.nvim.git
+[submodule "vim/pack/light/opt/blink.lib"]
+	path = vim/pack/light/opt/blink.lib
+	url = https://github.com/saghen/blink.lib.git
