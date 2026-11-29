@@ -213,8 +213,6 @@ do
       bicep = {
         cmd = { "bicep-langserver" }
       },
-      -- because lazyvim has
-      stylua = { enabled = false },
       -- from nvim-lspconf
       lua_ls = {
         on_init = function(client)
