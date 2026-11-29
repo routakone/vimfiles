@@ -542,9 +542,6 @@ call s:cabbrev_first('Wq', 'wq')
 call s:cabbrev_first('Q', 'q')
 call s:cabbrev_first('Qa', 'qa')
 
-" TODO: this should happen automatically for certain file types (e.g. markdown)
-command! -nargs=* Wrap :call SetupWrapping()<CR>
-command! -nargs=* UnWrap :call UnSetupWrapping()<CR>
 " }}}
 
 " {{{ Mappings
@@ -554,7 +551,6 @@ let g:mapleader = ' ' "has to be defined before usage!
 let maplocalleader = '\'
 
 nnoremap <silent> <C-_> :silent edit <C-R>=empty(expand('%')) ? '.' : fnameescape(expand('%:p:h'))<CR><CR>
-nnoremap - :NERDTreeFind<CR>
 
 " Use ,d (or ,dd or ,dj or 20,dd) to delete a line without adding it to the
 " yanked stack (also, in visual mode)
@@ -586,10 +582,6 @@ nnoremap <Leader>ll :lwindow<CR>:ll<CR><c-w>bz<CR><CR>
 nnoremap <silent> <leader>; :call <SID>appendSemiColon()<CR>
 
 nnoremap <silent> Q :call CloseWindowOrKillBuffer()<CR>
-
-nnoremap <leader>spe :call LSetLang('en')<CR>
-nnoremap <leader>sps :call LSetLang('sv')<CR>
-nnoremap <leader>ces :call CleanExtraSpaces()<CR>
 
 "inoremap jk <Esc>
 "cnoremap jk <Esc>
