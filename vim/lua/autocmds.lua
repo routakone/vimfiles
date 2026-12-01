@@ -18,7 +18,8 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = augroup("highlight_yank"),
   callback = function()
-    (vim.hl or vim.highlight).on_yank()
+    -- 0.13 renames on_yank() to hl_op() and warns about the old name
+    (vim.hl.hl_op or vim.hl.on_yank)()
   end,
 })
 
