@@ -27,8 +27,8 @@ case "${1-}" in
     exit 1
 esac
 
-git status
-echo "Checking cleanable files"
+# only what has changed: the full status would bury it
+git status --short
 out=$(git clean -dn)
 if [ -n "$out" ]; then
   echo "Do git clean -df to remove unnecessary files:"
