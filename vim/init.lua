@@ -705,6 +705,7 @@ local keys = {
 
   { "<leader>gg", neogit.open, desc = "Open Neogit UI" },
 
+  { "<leader>$", "<Cmd>BufferLineGoToBuffer -1<CR>", desc = "Last Buffer" },
   { "<leader>bp", "<Cmd>BufferLineTogglePin<CR>", desc = "Toggle Pin" },
   { "<leader>bP", "<Cmd>BufferLineGroupClose ungrouped<CR>", desc = "Delete Non-Pinned Buffers" },
   { "<leader>br", "<Cmd>BufferLineCloseRight<CR>", desc = "Delete Buffers to the Right" },
@@ -732,6 +733,10 @@ local keys = {
     })
   end, desc = "Treesitter Incremental Selection" },
 }
+
+for i = 1, 9 do
+  table.insert(keys, { "<leader>" .. i, "<Cmd>BufferLineGoToBuffer " .. i .. "<CR>", desc = "Buffer " .. i })
+end
 
 for _, value in ipairs(keys) do
   local mode = value.mode or 'n'

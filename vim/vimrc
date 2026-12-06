@@ -62,7 +62,6 @@ let s:use_unicode = !has('win32') && (&termencoding ==# 'utf-8' || &encoding ==#
 if &loadplugins
   packadd! Colorizer
   packadd! ale
-  packadd! friendly-snippets
   packadd! indentLine
   " todo replace with lualine
   "packadd! nerdtree
@@ -78,7 +77,6 @@ if &loadplugins
   packadd! vimchant
   packadd! Jenkinsfile-vim-syntax
   packadd! vim-jsonnet
-  packadd! editorconfig-vim
   packadd! vim-terraform
 
   if has('nvim')
@@ -113,6 +111,7 @@ if &loadplugins
     "packadd! hardtime
     packadd! mini.icons
     packadd! bufferline
+    packadd! friendly-snippets
     packadd! luasnip
     packadd! neogit
     packadd! flash
@@ -121,6 +120,10 @@ if &loadplugins
     "packadd! everforest-nvim
   else
     packadd! vim-solarized8
+    " These two come with Vim. nvim has both built in.
+    " gcc and gc, used by <leader>vi
+    packadd! comment
+    packadd! editorconfig
   endif
 endif
 " }}}
@@ -808,25 +811,13 @@ fun! s:external_plugins()
         \   ],
         \}
 
-
-  nnoremap <silent><leader>1 <Cmd>BufferLineGoToBuffer 1<CR>
-  nnoremap <silent><leader>2 <Cmd>BufferLineGoToBuffer 2<CR>
-  nnoremap <silent><leader>3 <Cmd>BufferLineGoToBuffer 3<CR>
-  nnoremap <silent><leader>4 <Cmd>BufferLineGoToBuffer 4<CR>
-  nnoremap <silent><leader>5 <Cmd>BufferLineGoToBuffer 5<CR>
-  nnoremap <silent><leader>6 <Cmd>BufferLineGoToBuffer 6<CR>
-  nnoremap <silent><leader>7 <Cmd>BufferLineGoToBuffer 7<CR>
-  nnoremap <silent><leader>8 <Cmd>BufferLineGoToBuffer 8<CR>
-  nnoremap <silent><leader>9 <Cmd>BufferLineGoToBuffer 9<CR>
-  nnoremap <silent><leader>$ <Cmd>BufferLineGoToBuffer -1<CR>
-
   augroup mylspconf
     au!
     "autocmd Filetype python setlocal omnifunc=v:lua.vim.lsp.omnifunc
     autocmd Filetype python setlocal omnifunc=
   augroup END
 
-  """Editorconfig
+  """Editorconfig, of the package in Vim
   let g:EditorConfig_exclude_patterns = ['fugitive://.*']
 
   """Vimchant
