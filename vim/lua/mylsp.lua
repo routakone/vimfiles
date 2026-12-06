@@ -112,7 +112,7 @@ do
         settings = {
           ["rust-analyzer"] = {
             diagnostics = { disabled = { "unresolved-import" } },
-            cargo = { loadOutDirsFromCheck = true },
+            cargo = { buildScripts = { enable = true } },
             procMacro = { enable = true },
             checkOnSave = true,
             check = {
