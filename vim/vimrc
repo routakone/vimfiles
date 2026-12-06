@@ -356,7 +356,9 @@ set formatoptions-=o " Do not put comment leader after pressing o.
 set grepformat=%f:%l:%c:%m
 set grepprg=rg\ --vimgrep
 set hidden
-set history=1000        " keep 1000 lines of command line history
+if &history < 1000
+  set history=1000      " of the command line; nvim keeps 10000 by default
+endif
 set hlsearch
 set ignorecase "affects only tags and infercase when smartcase is on?
 if has('nvim')
