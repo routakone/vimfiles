@@ -112,7 +112,6 @@ if &loadplugins
     packadd! catppuccin
     "packadd! hardtime
     packadd! mini.icons
-    packadd! nvim-web-devicons
     packadd! bufferline
     packadd! luasnip
     packadd! neogit

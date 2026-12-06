@@ -320,7 +320,8 @@ require'trouble'.setup({
 })
 
 require'mini.icons'.setup()
-require'nvim-web-devicons'.setup()
+-- for the plugins that ask nvim-web-devicons: lualine, bufferline
+MiniIcons.mock_nvim_web_devicons()
 
 -- i like mouse more than thinking about my every step
 -- require'hardtime'.setup()
