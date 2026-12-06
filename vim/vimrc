@@ -553,7 +553,10 @@ call s:cabbrev_first('Qa', 'qa')
 let g:mapleader = ' ' "has to be defined before usage!
 let maplocalleader = '\'
 
-nnoremap <silent> <C-_> :silent edit <C-R>=empty(expand('%')) ? '.' : fnameescape(expand('%:p:h'))<CR><CR>
+if !has('nvim')
+  " in nvim the key opens the terminal, see init.lua
+  nnoremap <silent> <C-_> :silent edit <C-R>=empty(expand('%')) ? '.' : fnameescape(expand('%:p:h'))<CR><CR>
+endif
 
 " Use ,d (or ,dd or ,dj or 20,dd) to delete a line without adding it to the
 " yanked stack (also, in visual mode)
