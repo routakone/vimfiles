@@ -155,48 +155,58 @@ Lln() {
   ln -siT --backup=numbered -- "$linksrc" "$dst"
 }
 
+# Run the action of one module and leave its exit status in _RET. See run_modules.
 run_module() {
-  _RET=0
-  local _action="$1" _path="$2" _oldsetopts errfile="$3"
+  local _action="$1" _path="$2" _opts=$-
   module=${_path##*/}
   module=${module%.sh}
-  # does not check other functions though
-  if is_func "$_action"; then
-    log error "function $_action already exists"
-    return 1
-  fi
-  (
-  . "$_path"
-  if ! is_func "$_action"; then
-    log info "no $_action action for $module"
-    return 0
-  fi
-  log notice "$_action: $module"
-  log_prefix "$module"
-  _oldsetopts=$-
+  # The status is read from $? and not with "||": inside that set -e would do
+  # nothing, and it is what ends a module at its first failing command.
   set +e
-  ( set -"$_oldsetopts"; "$_action" )
-  _RET=$?
-  set -"$_oldsetopts"
-  log_prefix ""
-  if [ "$_RET" != 0 ]; then
-    log warn "$module failed"
-    printf '%s\n' "$module" >> "$errfile"
-  fi
+  (
+    case "$_opts" in *e*) set -e ;; esac
+    # shellcheck source=/dev/null
+    . "$_path"
+    if ! is_func "$_action"; then
+      log info "no $_action action for $module"
+      exit 0
+    fi
+    log notice "$_action: $module"
+    log_prefix "$module"
+    "$_action"
   )
+  _RET=$?
+  case "$_opts" in *e*) set -e ;; esac
+  if [ "$_RET" != 0 ]; then
+    log warn "$module failed (exit $_RET)"
+  fi
 }
 
-# Leaves the names of the failed modules in g_failed_modules and returns 0 even
-# when there are some: the caller may have more to do before it gives up.
+# Run the action function of every module of a directory, in the order of the
+# file names. A module is a file <name>.sh that defines the function. Bash
+# sources it in a subshell of the caller, which means that
+# - it has the functions of this library and the variables of the caller,
+#   exported or not, and the caller's working directory
+# - what it changes (directory, variables, functions) is gone when it is done
+# - with set -e in the caller, its first failing command ends it, also while it
+#   is being sourced
+# A failed module does not keep the others from running. Their names are left in
+# g_failed_modules and 0 is returned even when there are some: the caller may
+# have more to do before it gives up.
 run_modules() {
-  local moddir="$1" action="$2" f errfile
-  errfile=$(mktemp --tmpdir)
+  local moddir="$1" action="$2" f
+  g_failed_modules=
+  # a module without the action would run this one instead
+  if is_func "$action"; then
+    error "function $action already exists"
+  fi
   for f in "$moddir"/*.sh; do
-    run_module "$action" "$f" "$errfile"
+    [ -e "$f" ] || continue
+    run_module "$action" "$f"
+    if [ "$_RET" != 0 ]; then
+      g_failed_modules="${g_failed_modules:+$g_failed_modules }$module"
+    fi
   done
-  g_failed_modules=$(< "$errfile")
-  g_failed_modules=${g_failed_modules//$'\n'/ }
-  rm -- "$errfile"
   if [ -n "$g_failed_modules" ]; then
     log error "$action failed in: $g_failed_modules"
   else
