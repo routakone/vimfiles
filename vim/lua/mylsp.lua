@@ -110,6 +110,23 @@ do
     diagnosticls = 'diagnostic-languageserver'
   end
 
+  -- nvim leaves out a server whose command is not installed, but of ts_ls it
+  -- cannot tell: its command is a function, which looks for the server in the
+  -- project too, and fails at every file when there is none. So its root_dir,
+  -- which is what starts it, does that only where the server is.
+  local ts_root_dir = vim.lsp.config.ts_ls.root_dir
+  local function ts_ls_root_dir(bufnr, on_dir)
+    ts_root_dir(bufnr, function(root)
+      local server = 'typescript-language-server'
+      if
+        vim.fn.executable(server) == 1
+        or vim.fn.executable(vim.fs.joinpath(root, 'node_modules/.bin', server)) == 1
+      then
+        on_dir(root)
+      end
+    end)
+  end
+
   local opts = {
     servers = {
       rust_analyzer = {
@@ -182,7 +199,9 @@ do
       },
 
       solargraph = {},
-      ts_ls = {},
+      ts_ls = {
+        root_dir = ts_ls_root_dir,
+      },
       jsonnet_ls = {},
 
       bicep = {
@@ -264,6 +283,14 @@ do
   -- with both, every warning would come twice.
   if vim.fn.executable('bash-language-server') == 1 then
     opts.servers.diagnosticls = nil
+  end
+
+  -- The shims are always there, so nvim would start them also where the server
+  -- is not installed, and they would fail at every file.
+  for server, program in pairs({ rust_analyzer = 'rust-analyzer', gopls = 'gopls' }) do
+    if vim.fn.executable(program) == 0 then
+      opts.servers[server] = nil
+    end
   end
 
   for server, config in pairs(opts.servers) do
