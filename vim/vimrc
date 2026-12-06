@@ -729,6 +729,10 @@ fun! s:external_plugins()
   let g:jsonnet_fmt_on_save = 0
 
   let g:indentLine_fileTypeExclude = ['man', 'help', 'markdown', 'tex']
+  if has('nvim')
+    " the treesitter query of json hides the quotes where conceallevel is not 0
+    let g:indentLine_fileTypeExclude += ['json', 'jsonc', 'json5']
+  endif
   " filetypeexlucsion fires too late for man?
   let g:indentLine_bufNameExclude = ['man://']
   let g:markdown_syntax_conceal=0
