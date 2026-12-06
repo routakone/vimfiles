@@ -14,6 +14,31 @@ local function supports(client, has)
 end
 
 
+-- Sets window options for a buffer: in the windows that show it, now and
+-- later, and only as local values. Set the way :set does, they would become
+-- the defaults of every new window, also of those of other buffers.
+-- `name` tells the callers apart, so each sets its options up once for a buffer.
+local function buf_win_options(buf, name, options)
+  local function set()
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+      for option, value in pairs(options) do
+        vim.api.nvim_set_option_value(option, value, { win = win, scope = 'local' })
+      end
+    end
+  end
+  set()
+  local done = vim.b[buf].my_win_options or {}
+  if not done[name] then
+    done[name] = true
+    vim.b[buf].my_win_options = done
+    vim.api.nvim_create_autocmd('BufWinEnter', {
+      group = vim.api.nvim_create_augroup('my.lsp.win_options', { clear = false }),
+      buffer = buf,
+      callback = set,
+    })
+  end
+end
+
 -- setup lsps
 do
   vim.api.nvim_create_autocmd('LspAttach', {
@@ -25,9 +50,7 @@ do
       -- may be the current one, so name the buffer and its windows.
 
       -- avoid flickering signcolumn when lsp is on
-      for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
-        vim.api.nvim_set_option_value('signcolumn', 'yes', { win = win })
-      end
+      buf_win_options(args.buf, 'signcolumn', { signcolumn = 'yes' })
 
       local keys = {
         { "<leader>cl", function() Snacks.picker.lsp_config() end, desc = "Lsp Info" },
@@ -331,9 +354,13 @@ do
       end)
 
     -- folds
-      Snacks.util.lsp.on({ method = "textDocument/foldingRange" }, function()
-        vim.opt.foldmethod = "expr"
-        vim.opt.foldexpr = "v:lua.vim.lsp.foldexpr()"
+    -- As global values these reached every new window, and a file without a
+    -- server lost its indent folds there.
+      Snacks.util.lsp.on({ method = "textDocument/foldingRange" }, function(buffer)
+        buf_win_options(buffer, 'folds', {
+          foldmethod = 'expr',
+          foldexpr = 'v:lua.vim.lsp.foldexpr()',
+        })
       end)
 
       -- makes the lsp crunch all the time
