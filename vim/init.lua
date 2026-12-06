@@ -146,6 +146,16 @@ require('flash').setup({
 })
 
 require('dap-go').setup()
+vim.api.nvim_set_hl(0, "DapStoppedLine", { default = true, link = "Visual" })
+for name, sign in pairs(icons.dap) do
+  sign = type(sign) == "table" and sign or { sign }
+  vim.fn.sign_define("Dap" .. name, {
+    text = sign[1],
+    texthl = sign[2] or "DiagnosticInfo",
+    linehl = sign[3],
+    numhl = sign[3],
+  })
+end
 
 require('which-key').setup({
   preset = 'helix',
@@ -628,7 +638,24 @@ local keys = {
   { "]]",         function() Snacks.words.jump(vim.v.count1) end, desc = "Next Reference", mode = { "n", "t" } },
   { "[[",         function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev Reference", mode = { "n", "t" } },
 
-  { "<leader>ps", function() Snacks.profiler.scratch() end, desc = "Profiler Scratch Bufer" },
+  { "<leader>dps", function() Snacks.profiler.scratch() end, desc = "Profiler Scratch Buffer" },
+
+  -- the debugger, with the keys of LazyVim
+  { "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, desc = "Breakpoint Condition" },
+  { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle Breakpoint" },
+  { "<leader>dc", function() require("dap").continue() end, desc = "Run/Continue" },
+  { "<leader>dC", function() require("dap").run_to_cursor() end, desc = "Run to Cursor" },
+  { "<leader>dg", function() require("dap").goto_() end, desc = "Go to Line (No Execute)" },
+  { "<leader>di", function() require("dap").step_into() end, desc = "Step Into" },
+  { "<leader>dj", function() require("dap").down() end, desc = "Down" },
+  { "<leader>dk", function() require("dap").up() end, desc = "Up" },
+  { "<leader>dl", function() require("dap").run_last() end, desc = "Run Last" },
+  { "<leader>do", function() require("dap").step_out() end, desc = "Step Out" },
+  { "<leader>dO", function() require("dap").step_over() end, desc = "Step Over" },
+  { "<leader>dP", function() require("dap").pause() end, desc = "Pause" },
+  { "<leader>dr", function() require("dap").repl.toggle() end, desc = "Toggle REPL" },
+  { "<leader>dt", function() require("dap").terminate() end, desc = "Terminate" },
+  { "<leader>dw", function() require("dap.ui.widgets").hover() end, desc = "Widgets" },
 
   {
     "<leader>xx",
@@ -702,9 +729,6 @@ for _, value in ipairs(keys) do
   value.mode = nil
   vim.keymap.set(mode, key, cmd, value)
 end
-
-Snacks.toggle.profiler():map("<leader>pp")
-Snacks.toggle.profiler_highlights():map("<leader>ph")
 
 require 'mylsp'
 require 'keymaps'

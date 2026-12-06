@@ -560,11 +560,6 @@ if !has('nvim')
   nnoremap <silent> <C-_> :silent edit <C-R>=empty(expand('%')) ? '.' : fnameescape(expand('%:p:h'))<CR><CR>
 endif
 
-" Use ,d (or ,dd or ,dj or 20,dd) to delete a line without adding it to the
-" yanked stack (also, in visual mode)
-nnoremap <silent> <leader>d "_d
-vnoremap <silent> <leader>d "_d
-
 nnoremap <silent> <leader>cd :lcd %:h<CR>
 
 nmap <silent> <leader>vi :put=nr2char(10)<CR>ovim:set ts=<c-r>=&ts<cr> sw=<c-r>=&sw<cr> fdm=<c-r>=&fdm<cr>:<ESC>gcc:<ESC>
