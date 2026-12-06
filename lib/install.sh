@@ -58,6 +58,16 @@ log() {
   fi
 }
 
+# Ask before replacing something. --force and BATCH answer yes. The answer comes
+# from stdin: in a loop that reads a pipe, give this the terminal.
+confirm() {
+  local ans=
+  if [ "${OPT_FORCE:-}" = true ] || [ -n "${BATCH:-}" ]; then
+    return 0
+  fi
+  read -rp"$1 [y/N] " ans || true
+  [ "$ans" = y ]
+}
 
 link_verbose() {
   local target="$1" dst="$2"
@@ -79,16 +89,28 @@ prepare_gen() {
   # Write next to the destination and rename, so that a failure leaves the old
   # file as it was.
   tmp=$(mktemp -- "$dstname.XXXXXX")
-  if sed "$@" "$src" > "$tmp" && chmod "$perm" "$tmp"; then
-    mv -f -- "$tmp" "$dstname"
-  else
+  if ! { sed "$@" "$src" > "$tmp" && chmod "$perm" "$tmp"; }; then
     rm -f -- "$tmp"
     return 1
   fi
+  if [ -h "$dstname" ] || [ -e "$dstname" ]; then
+    if cmp -s -- "$tmp" "$dstname"; then
+      rm -- "$tmp"
+      return 0
+    fi
+    if ! confirm "overwrite '$dstname'?"; then
+      rm -- "$tmp"
+      warn "skipping $dstname"
+      return 0
+    fi
+    cp -dpT --backup=numbered -- "$dstname" "$dstname".old
+  fi
+  msg "Install: $dstname"
+  mv -f -- "$tmp" "$dstname"
 }
 
 install_file() {
-  local "src=$1" "dst=$2" ans=
+  local "src=$1" "dst=$2"
   local verbose="${3:-yes}"
 
   if [ -h "$src" ]; then
@@ -98,9 +120,8 @@ install_file() {
       if [ -f "$dst" ]; then
         cmp -s -- "$src" "$dst" && return 0
       elif [ -d "$dst" ]; then
-        [ -n "${BATCH:-}" ] || read -rp"replace directory '$dst'? " ans
-        if [ -z "${BATCH:-}" ] && [ "$ans" != y ]; then
-          warn skipping
+        if ! confirm "replace directory '$dst'?"; then
+          warn "skipping $dst"
           return 0
         fi
         mv -T --backup=numbered -- "$dst" "$dst".old
@@ -108,20 +129,18 @@ install_file() {
     fi
   fi
   if [ -h "$dst" ] || [ -e "$dst" ]; then
-    [ -n "${BATCH:-}" ] || read -rp"overwrite '$dst'? " ans
-    if [ -z "${BATCH:-}" ] && [ "$ans" != y ]; then
-      warn "skipping"
+    if ! confirm "overwrite '$dst'?"; then
+      warn "skipping $dst"
       return 0
-    else
-      mv -T --backup=numbered -- "$dst" "$dst".old
     fi
+    mv -T --backup=numbered -- "$dst" "$dst".old
   fi
   [ "$verbose" != silent ] && msg "Install: $dst"
   cp -diT --remove-destination --backup=numbered -- "$src" "$dst"
 }
 
 Lln() {
-  local src="$1" dst="$2" dstdir='' linksrc='' ans=''
+  local src="$1" dst="$2" dstdir='' linksrc=''
   local verbose="${3:-yes}"
   # in case some of the directories are symbolic links
   dstdir=$(readlink -m -- "$(dirname -- "$dst")")
@@ -133,21 +152,15 @@ Lln() {
   if [ -h "$dst" ] && [ "$(readlink -- "$dst")" = "$linksrc" ]; then
     return 0
   elif [ -d "$dst" ]; then
-    if [ "$OPT_FORCE" != true ]; then
-      [ -n "${BATCH:-}" ] || read -rp"replace directory '$dst'? " ans
-      if [ -z "${BATCH:-}" ] && [ "$ans" != y ]; then
-        warn skipping
-        return 0
-      fi
+    if ! confirm "replace directory '$dst'?"; then
+      warn "skipping $dst"
+      return 0
     fi
     mv -T --backup=numbered -- "$dst" "$dst".old
   elif [ -h "$dst" ] || [ -e "$dst" ]; then
-    if [ "$OPT_FORCE" != true ]; then
-      [ -n "${BATCH:-}" ] || read -rp"overwrite '$dst'? " ans
-      if [ -z "${BATCH:-}" ] && [ "$ans" != y ]; then
-        warn skipping
-        return 0
-      fi
+    if ! confirm "overwrite '$dst'?"; then
+      warn "skipping $dst"
+      return 0
     fi
     mv -T --backup=numbered -- "$dst" "$dst".old
   fi
