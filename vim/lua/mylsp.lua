@@ -99,6 +99,11 @@ do
 
 
   local home = os.getenv("HOME")
+  -- from where npm put it on some machines, or from PATH
+  local diagnosticls = home .. '/javascriptlib/node_modules/.bin/diagnostic-languageserver'
+  if vim.fn.executable(diagnosticls) == 0 then
+    diagnosticls = 'diagnostic-languageserver'
+  end
 
   local opts = {
     servers = {
@@ -118,7 +123,7 @@ do
       },
       diagnosticls = {
         -- cmd = { home .. '/bin/lsplog', 'diagnosticls', home .. '/javascriptlib/node_modules/.bin/diagnostic-languageserver', '--stdio', '--log-level', '2' },
-        cmd = { home .. '/javascriptlib/node_modules/.bin/diagnostic-languageserver', '--stdio', '--log-level', '2' },
+        cmd = { diagnosticls, '--stdio', '--log-level', '2' },
         -- root_dir = lspconfig.util.path.dirname,
         filetypes = { 'sh' },
         -- on_attach = setup_status,
@@ -308,6 +313,12 @@ do
       }
     }
   }
+
+  -- All that diagnosticls does here is to run shellcheck, and bashls runs it too:
+  -- with both, every warning would come twice.
+  if vim.fn.executable('bash-language-server') == 1 then
+    opts.servers.diagnosticls = nil
+  end
 
   for server, config in pairs(opts.servers) do
     -- passing config.capabilities to blink.cmp merges with the capabilities in your
