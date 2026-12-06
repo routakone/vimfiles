@@ -13,3 +13,11 @@ It becomes the submodule `vim/pack/light/opt/<name>`. Load it with `packadd!` in
 
 It asks first, and stages the removal. `--force` removes a plugin that has
 changes or files of its own.
+
+# After a pull that removed plugins
+```
+./cleanup.sh
+```
+
+git leaves the directory of a removed submodule, its section in `.git/config`
+and its clone in `.git/modules`. This removes them, asking about each.
