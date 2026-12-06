@@ -55,9 +55,6 @@
 [submodule "vim/pack/light/opt/vim-terraform"]
 	path = vim/pack/light/opt/vim-terraform
 	url = https://github.com/hashivim/vim-terraform.git
-[submodule "vim/pack/light/opt/vim-vsnip"]
-	path = vim/pack/light/opt/vim-vsnip
-	url = https://github.com/hrsh7th/vim-vsnip.git
 [submodule "vim/pack/light/opt/friendly-snippets"]
 	path = vim/pack/light/opt/friendly-snippets
 	url = https://github.com/rafamadriz/friendly-snippets.git
@@ -112,9 +109,6 @@
 [submodule "vim/pack/light/opt/flash"]
 	path = vim/pack/light/opt/flash
 	url = https://github.com/folke/flash.nvim.git
-[submodule "vim/pack/light/opt/mini.pairs"]
-	path = vim/pack/light/opt/mini.pairs
-	url = https://github.com/nvim-mini/mini.pairs.git
 [submodule "vim/pack/light/opt/lsp-progress"]
 	path = vim/pack/light/opt/lsp-progress
 	url = https://github.com/linrongbin16/lsp-progress.nvim.git
