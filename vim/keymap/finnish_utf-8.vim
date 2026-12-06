@@ -1,19 +1,6 @@
-" Vim Keymap file for the normalized Canadian multilingual keyboard
-" CAN/CSA Z243.200-92 using the latin1 encoding.
-" This mapping is limited in scope, as it assumes that the AltGr
-" key works as it typically does in a Windows system with a multilingual
-" English keyboard.  It probably won't work with the US keyboard on US
-" English versions of Windows, because those don't provide the AltGr keys.
-" The mapping was tested with Win2k and WinXP.
-
-" Maintainer: TODO: maintainer ( 15-Feb-2013, John Doe )
-" Last Change: 2013 Feb 15
-
-" 2013 Feb 15
-" Initial Revision
-
-" All characters are given literally, conversion to another encoding (e.g.,
-" UTF-8) should work.
+" Vim Keymap file for writing Finnish with a US keyboard: the letters ö, ä and å
+" are where a Finnish keyboard has them. The characters they replace that are
+" needed in Finnish text are on other keys.
 scriptencoding utf-8
 
 " Use this short name in the status line.

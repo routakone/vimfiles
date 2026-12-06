@@ -4,7 +4,6 @@
 " c-w H trc for splits, c-w= to reset
 " :verbose nmap ,
 " https://github.com/wincent/wincent/blob/master/aspects/vim/files/.vim/plugin/settings.vim
-" TODO use space as nmap
 
 " {{{ Startup
 if &compatible
@@ -63,12 +62,8 @@ if &loadplugins
   packadd! Colorizer
   packadd! ale
   packadd! indentLine
-  " todo replace with lualine
-  "packadd! nerdtree
   packadd! vim-eunuch
   packadd! vim-fugitive
-  " just there to keep lua ls happy... todo it just needs to sdo the one system
-  " call no matter what the bash command is
   packadd! vim-glsl
   packadd! vim-repeat
   packadd! vim-scriptease
@@ -165,13 +160,6 @@ function! CloseWindowOrKillBuffer() abort
   for l:tab in range(1, tabpagenr('$'))
     let number_of_windows_to_this_buffer += len(filter(range(1, tabpagewinnr(l:tab, '$')), "winbufnr(v:val) == bufnr('%')"))
   endfor
-
-  "TODO vimfiler
-  " We should never bdelete a nerd tree
-  if matchstr(expand("%"), 'NERD') == 'NERD'
-    wincmd c
-    return
-  endif
 
   if number_of_windows_to_this_buffer > 1
     wincmd c
@@ -353,7 +341,6 @@ set completeopt=menuone,preview,noselect,noinsert
 " concealed characters
 set conceallevel=0
 set confirm
-set cpoptions-=aAF
 set cursorline
 set diffopt+=foldcolumn:0
 set diffopt+=vertical
@@ -364,7 +351,7 @@ set foldtext=
 set foldlevelstart=99
 set foldmethod=indent " event more clear than syntax
 set foldnestmax=2
-set formatoptions+=ln "Remove comment leaders when joining lines
+set formatoptions+=ln " Do not break a line that was long already, indent numbered lists
 set formatoptions-=o " Do not put comment leader after pressing o.
 set grepformat=%f:%l:%c:%m
 set grepprg=rg\ --vimgrep
@@ -549,16 +536,11 @@ augroup myfiletypes
   autocmd FileType man setlocal iskeyword+=(,) shiftwidth=2 showbreak= virtualedit=all nocursorline foldlevel=1
 
   autocmd FileType vim setlocal keywordprg=:help
-  autocmd FileType vim setlocal foldexpr=getline(v\:lnum)=~'^\"\ Section\:'?'>1'\:getline(v\:lnum)=~#'^fu'?'a1'\:getline(v\:lnum)=~#'^endf'?'s1'\:'='
 
   autocmd FileType ruby compiler ruby | setlocal makeprg=ruby\ %
 
-  autocmd FileType tex setlocal textwidth=80
-
   "comply with psr2
-  autocmd FileType php setlocal keywordprg=pman sw=4 sts=4 expandtab
-  "use jedi doc
-  autocmd FileType python setlocal sw=4 sts=4 expandtab
+  autocmd FileType php setlocal keywordprg=pman sw=4 sts=4
 
   autocmd BufRead  *.s  let b:asmsyntax = "asm"
   autocmd BufRead  *.asm  let b:asmsyntax = "nasm"
@@ -813,7 +795,8 @@ fun! s:external_plugins()
 
   augroup mylspconf
     au!
-    "autocmd Filetype python setlocal omnifunc=v:lua.vim.lsp.omnifunc
+    " Not the one of the filetype plugin: nvim sets that of the language server
+    " only where none is set.
     autocmd Filetype python setlocal omnifunc=
   augroup END
 

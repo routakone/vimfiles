@@ -13,4 +13,3 @@ git submodule add "$url" vim/pack/light/opt/"$name"
 nvim --headless -u NONE "+packadd $name" "+helptags ALL" +qall
 # a headless nvim does not end its messages with a newline
 echo
-echo "Run UpdateRemotePlugins if necessary"

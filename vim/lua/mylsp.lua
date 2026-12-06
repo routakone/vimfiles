@@ -78,14 +78,10 @@ do
         { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File", mode ={"n"}, has = { "workspace/didRenameFiles", "workspace/willRenameFiles" } },
         { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
         --{ "<leader>cA", LazyVim.lsp.action.source, desc = "Source Action", has = "codeAction" },
-        { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight",
-          desc = "Next Reference", enabled = function() return Snacks.words.is_enabled() end },
-        { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight",
-          desc = "Prev Reference", enabled = function() return Snacks.words.is_enabled() end },
-        { "<a-n>", function() Snacks.words.jump(vim.v.count1, true) end, has = "documentHighlight",
-          desc = "Next Reference", enabled = function() return Snacks.words.is_enabled() end },
-        { "<a-p>", function() Snacks.words.jump(-vim.v.count1, true) end, has = "documentHighlight",
-          desc = "Prev Reference", enabled = function() return Snacks.words.is_enabled() end },
+        { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next Reference" },
+        { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Prev Reference" },
+        { "<a-n>", function() Snacks.words.jump(vim.v.count1, true) end, has = "documentHighlight", desc = "Next Reference" },
+        { "<a-p>", function() Snacks.words.jump(-vim.v.count1, true) end, has = "documentHighlight", desc = "Prev Reference" },
       }
 
       for _, value in ipairs(keys) do
@@ -140,9 +136,6 @@ do
         -- on_attach = function() end,
         init_options = {
           filetypes = {
-            -- python = {'mypy', 'pylint'},
-            -- python = {'mypy'},
-            -- python = {'pylint'},
             sh = {'shellcheck'},
           },
           linters = {
@@ -170,62 +163,6 @@ do
                 style = "hint"
               }
             },
-            pylint = {
-              sourceName = "pylint",
-              command = "pylint",
-              args = {
-                "--output-format",
-                "text",
-                "--score",
-                "no",
-                "--msg-template",
-                "'{line}:{column}:{category}:{msg} ({msg_id}:{symbol})'",
-                "%file"
-              },
-              formatPattern = {
-                "^(\\d+?):(\\d+?):([a-z]+?):(.*)$",
-                {
-                  line = 1,
-                  column = 2,
-                  security = 3,
-                  message = 4
-                }
-              },
-              rootPatterns = {".git", "pyproject.toml", "setup.py"},
-              securities = {
-                informational = "hint",
-                refactor = "info",
-                convention = "info",
-                warning = "warning",
-                error = "error",
-                fatal = "error"
-              },
-              offsetColumn = 1,
-              formatLines = 1,
-            },
-            mypy = {
-              sourceName = "mypy",
-              command = "mypy",
-              args = {
-                "--no-color-output",
-                "--no-error-summary",
-                "--show-column-numbers",
-                "--follow-imports=silent",
-                "%file"
-              },
-              formatPattern = {
-                "^.*:(\\d+?):(\\d+?): ([a-z]+?): (.*)$",
-                {
-                  line = 1,
-                  column = 2,
-                  security = 3,
-                  message = 4
-                }
-              },
-              securities = {
-                error = "error"
-              }
-            }
           }
         }
       },

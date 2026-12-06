@@ -2,13 +2,9 @@ vim.g.snacks_animate = true
 
 -- todo install conform
 
--- from lazy vim
 -- icons used by other plugins
 -- stylua: ignore
 local icons = {
-  misc = {
-    dots = "󰇘",
-  },
   ft = {
     octo = " ",
     gh = " ",
@@ -31,48 +27,6 @@ local icons = {
     added    = " ",
     modified = " ",
     removed  = " ",
-  },
-  kinds = {
-    Array         = " ",
-    Boolean       = "󰨙 ",
-    Class         = " ",
-    Codeium       = "󰘦 ",
-    Color         = " ",
-    Control       = " ",
-    Collapsed     = " ",
-    Constant      = "󰏿 ",
-    Constructor   = " ",
-    Copilot       = " ",
-    Enum          = " ",
-    EnumMember    = " ",
-    Event         = " ",
-    Field         = " ",
-    File          = " ",
-    Folder        = " ",
-    Function      = "󰊕 ",
-    Interface     = " ",
-    Key           = " ",
-    Keyword       = " ",
-    Method        = "󰊕 ",
-    Module        = " ",
-    Namespace     = "󰦮 ",
-    Null          = " ",
-    Number        = "󰎠 ",
-    Object        = " ",
-    Operator      = " ",
-    Package       = " ",
-    Property      = " ",
-    Reference     = " ",
-    Snippet       = "󱄽 ",
-    String        = " ",
-    Struct        = "󰆼 ",
-    Supermaven    = " ",
-    TabNine       = "󰏚 ",
-    Text          = " ",
-    TypeParameter = " ",
-    Unit          = " ",
-    Value         = " ",
-    Variable      = "󰀫 ",
   },
 }
 
@@ -108,7 +62,7 @@ require('lsp-progress').setup({
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("lazyvim_treesitter", { clear = true }),
+  group = vim.api.nvim_create_augroup("my_treesitter", { clear = true }),
   callback = function(ev)
     -- highlighting
     pcall(vim.treesitter.start, ev.buf)

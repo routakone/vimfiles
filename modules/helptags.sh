@@ -1,3 +1,3 @@
 install() {
-  nvim_batch nvim "helptags ALL" UpdateRemotePlugins
+  nvim_batch nvim "helptags ALL"
 }
