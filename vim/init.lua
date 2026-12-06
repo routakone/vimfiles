@@ -146,7 +146,6 @@ require('flash').setup({
 })
 
 require('dap-go').setup()
-vim.api.nvim_set_hl(0, "DapStoppedLine", { default = true, link = "Visual" })
 for name, sign in pairs(icons.dap) do
   sign = type(sign) == "table" and sign or { sign }
   vim.fn.sign_define("Dap" .. name, {
@@ -478,8 +477,21 @@ table.insert(lualine_opts.sections.lualine_c, {
 })
 
 require("lualine").setup(lualine_opts)
--- see https://github.com/folke/trouble.nvim/issues/569
-vim.api.nvim_set_hl(0, "StatusLine", { link = "lualine_c_normal" })
+
+-- A color scheme resets the highlights when it is loaded, also when
+-- 'background' changes, so these are set after each load. After the setup of
+-- lualine: its groups are made anew by an autocommand of its own, which is to
+-- run before this one.
+local function my_highlights()
+  vim.api.nvim_set_hl(0, "DapStoppedLine", { default = true, link = "Visual" })
+  -- see https://github.com/folke/trouble.nvim/issues/569
+  vim.api.nvim_set_hl(0, "StatusLine", { link = "lualine_c_normal" })
+end
+my_highlights()
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("my_highlights", { clear = true }),
+  callback = my_highlights,
+})
 
 
 -- listen lsp-progress event and refresh lualine

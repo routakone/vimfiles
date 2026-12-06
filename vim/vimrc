@@ -306,6 +306,17 @@ function! <sid>init_local(set_private)
   endif
 endfun
 
+" My changes to the colors of nvim. A color scheme resets them when it is
+" loaded, also when 'background' changes, so they are set after each load.
+fun! s:my_highlights() abort
+  hi def link BlinkCmpLabelMatch Special
+  " the colors are those of the dark solarized
+  if get(g:, 'colors_name', '') ==# 'solarized' && &background ==# 'dark'
+    hi SignColumn ctermfg=11 guifg=#657b83 guibg=#073642
+    hi LspInlayHint guifg=#657b83 guibg=#073642
+  endif
+endfun
+
 " This file. In nvim $MYVIMRC is init.lua, which cannot be loaded twice: the
 " setup of some plugins fails the second time.
 let s:vimrc = expand('<sfile>:p')
@@ -439,18 +450,20 @@ if &loadplugins && ($TERM =~# "alacritty\\|tmux\\|xterm\\|kitty" || has('gui_run
     "colorscheme catppuccin-macchiato
     "colorscheme gruvbox
 
+    augroup mycolors
+      au!
+      autocmd ColorScheme * call s:my_highlights()
+    augroup END
+
     " for tabs
     let g:solarized_statusline = 'flat'
     colorscheme solarized
     "hi TabLineFill gui=nocombine
     "hi TabLine gui=nocombine
-    hi SignColumn ctermfg=11 guifg=#657b83 guibg=#073642
     "hi SnacksIndent guifg=#3b4261
     ""hi LspInlayHint guifg=#6E738E guibg=#303348
-    hi LspInlayHint guifg=#657b83 guibg=#073642
     "colorscheme solarized8
     "colorscheme neosolarized
-    hi def link BlinkCmpLabelMatch Special
     "hi Normal guifg=#93A1A1
 
     "colorscheme everforest
