@@ -234,6 +234,18 @@ require('snacks').setup({
   --},
 })
 
+-- The private mode of the vimrc keeps no swap, undo or shada file. The picker
+-- has a file of its own for the paths of the buffers it has seen: skip that too.
+do
+  local frecency = require('snacks.picker.core.frecency')
+  local visit = assert(frecency.visit, 'snacks: frecency.visit is gone, see init.lua')
+  function frecency:visit(...)
+    if vim.g.private_mode ~= 1 then
+      return visit(self, ...)
+    end
+  end
+end
+
 -- does not show verbose set notifications...
 --require('noice').setup({
 --  -- format = {

@@ -253,6 +253,8 @@ function! <sid>init_local(set_private)
 
   if s:restrict || (a:set_private && !exists('$VIM_SWAP_DIRS'))
     echom "private mode"
+    " for init.lua: the file picker is not to record the files either
+    let g:private_mode = 1
     set noswapfile
     set noundofile
     if has('viminfo') " ie. Vim.
