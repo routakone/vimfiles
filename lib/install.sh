@@ -157,7 +157,7 @@ Lln() {
 
 run_module() {
   _RET=0
-  local _action="$1" _path="$2" _oldsetopts errfile="$3" count
+  local _action="$1" _path="$2" _oldsetopts errfile="$3"
   module=${_path##*/}
   module=${module%.sh}
   # does not check other functions though
@@ -181,27 +181,27 @@ run_module() {
   log_prefix ""
   if [ "$_RET" != 0 ]; then
     log warn "$module failed"
-    read -r count < "$errfile"
-    count=$((count + 1))
-    echo "$count" > "$errfile"
+    printf '%s\n' "$module" >> "$errfile"
   fi
   )
 }
 
+# Leaves the names of the failed modules in g_failed_modules and returns 0 even
+# when there are some: the caller may have more to do before it gives up.
 run_modules() {
-  local moddir="$1" modname="$2" f errfile errs
+  local moddir="$1" action="$2" f errfile
   errfile=$(mktemp --tmpdir)
-  echo 0 > "$errfile"
   for f in "$moddir"/*.sh; do
-    run_module "$modname" "$f" "$errfile"
+    run_module "$action" "$f" "$errfile"
   done
-  read -r errs < "$errfile"
-  if [ "$errs" -gt 0 ]; then
-    log warn "module $modname: had $errs errors!"
-  else
-    log notice "module $modname: all ok!"
-  fi
+  g_failed_modules=$(< "$errfile")
+  g_failed_modules=${g_failed_modules//$'\n'/ }
   rm -- "$errfile"
+  if [ -n "$g_failed_modules" ]; then
+    log error "$action failed in: $g_failed_modules"
+  else
+    log notice "$action: all modules ok"
+  fi
 }
 
 is_func() {

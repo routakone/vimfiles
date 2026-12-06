@@ -34,3 +34,5 @@ link_verbose "$L_GIT_ROOT/vim" "$nvimpath"
 run_modules "$modbase" install
 
 nvim "+helptags ALL | UpdateRemotePlugins | quit"
+
+[ -z "$g_failed_modules" ] || error "failed modules: $g_failed_modules"
