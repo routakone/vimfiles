@@ -168,7 +168,6 @@ run_module() {
   (
   . "$_path"
   if ! is_func "$_action"; then
-    type -t -- "$_action"
     log info "no $_action action for $module"
     return 0
   fi
