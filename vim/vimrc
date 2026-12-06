@@ -44,9 +44,12 @@ endif
 
 
 
-let s:vim_local_prefix = $HOME . '/.vim'
+" The swap and undo files and the viminfo or shada file go here. Not under
+" ~/.vim: that is a link to the repository.
 if exists('$VIM_SWAP_DIRS')
   let s:vim_local_prefix = $VIM_SWAP_DIRS . '/'
+else
+  let s:vim_local_prefix = (empty($XDG_STATE_HOME) ? $HOME . '/.local/state' : $XDG_STATE_HOME) . '/vim/'
 endif
 
 
@@ -211,25 +214,15 @@ function! NextIndent(exclusive, fwd, lowerlevel, skipblanks)
 endfunction
 
 
-if has('nvim')
-  " nvim uses didfferent format for undo
-  let s:dir_list = {
-	\ 'backup': 'backupdir',
-	\ 'views': 'viewdir',
-	\ 'swap': 'directory',
-	\ 'undonvim': 'undodir' }
-else
-  let s:dir_list = {
-	\ 'backup': 'backupdir',
-	\ 'views': 'viewdir',
-	\ 'swap': 'directory',
-	\ 'undo': 'undodir' }
-endif
+" nvim uses a different format for undo
+let s:dir_list = {
+      \ 'swap': 'directory',
+      \ (has('nvim') ? 'undonvim' : 'undo'): 'undodir' }
 function! <SID>InitializeDirectories(common_dir)
   for [s:dirname, s:settingname] in items(s:dir_list)
     let s:directory = a:common_dir . s:dirname . '/'
     if !isdirectory(s:directory)
-      call mkdir(s:directory)
+      call mkdir(s:directory, 'p', 0700)
     endif
     if !isdirectory(s:directory)
       echom "Warning: Unable to create backup directory: " . s:directory
@@ -237,6 +230,31 @@ function! <SID>InitializeDirectories(common_dir)
     else
       let s:directory = substitute(s:directory, " ", "\\\\ ", "g")
       exec "set " . s:settingname . "=" . s:directory
+    endif
+  endfor
+endfunction
+
+" The state was right in the home directory, as ~/.vimswap, ~/.vimundo and so
+" on: move what a machine still has there.
+function! s:MoveOldState() abort
+  let l:old = $HOME . '/.vim'
+  if !isdirectory(s:vim_local_prefix)
+    call mkdir(s:vim_local_prefix, 'p', 0700)
+  endif
+  " Nothing writes backups, and views only :mkview by hand: these are empty
+  " on most machines. delete() does nothing to a directory that has files.
+  for l:name in ['backup', 'views']
+    if isdirectory(l:old . l:name)
+      call delete(l:old . l:name, 'd')
+    endif
+  endfor
+  for l:name in ['swap', 'undo', 'undonvim', 'views', 'info', 'shada']
+    if empty(getftype(l:old . l:name)) || !empty(getftype(s:vim_local_prefix . l:name))
+      continue
+    endif
+    " not a failure when another vim was faster
+    if rename(l:old . l:name, s:vim_local_prefix . l:name) != 0 && !empty(getftype(l:old . l:name))
+      echom 'Could not move ' . l:old . l:name . ' to ' . s:vim_local_prefix
     endif
   endfor
 endfunction
@@ -269,7 +287,12 @@ function! <sid>init_local(set_private)
     "if exists('$VIM_SWAP_DIRS')
       "echom "cache: ". $VIM_SWAP_DIRS
     "endif
+    if !exists('$VIM_SWAP_DIRS')
+      call s:MoveOldState()
+    endif
     call <SID>InitializeDirectories(s:vim_local_prefix)
+    " :mkview makes the directory when it needs it
+    let &viewdir = s:vim_local_prefix . 'views'
     if has('viminfo') " ie. Vim.
       let &viminfofile= s:vim_local_prefix . 'info'
     elseif has('shada') " ie. Neovim.
