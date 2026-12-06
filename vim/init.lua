@@ -167,7 +167,6 @@ require('which-key').setup({
       { "[", group = "prev" },
       { "]", group = "next" },
       { "g", group = "goto" },
-      { "gs", group = "surround" },
       { "z", group = "fold" },
       {
         "<leader>b",
@@ -291,12 +290,6 @@ require('bufferline').setup({
     end,
     --highlights = require("catppuccin.special.bufferline").get_theme(),
     offsets = {
-      {
-        filetype = "neo-tree",
-        text = "Neo-tree",
-        highlight = "Directory",
-        text_align = "left",
-      },
       {
         filetype = "snacks_layout_box",
       },
@@ -423,18 +416,6 @@ local lualine_opts = {
         cond = function() if vim.api.nvim_get_option_value("fileformat", {buf = 0}) == 'unix' then return false else return true end end
       },
       Snacks.profiler.status(),
-       -- stylua: ignore
-      {
-        function() return require("noice").api.status.command.get() end,
-        cond = function() return package.loaded["noice"] and require("noice").api.status.command.has() end,
-        color = function() return { fg = Snacks.util.color("Statement") } end,
-      },
-      -- stylua: ignore
-      {
-        function() return require("noice").api.status.mode.get() end,
-        cond = function() return package.loaded["noice"] and require("noice").api.status.mode.has() end,
-        color = function() return { fg = Snacks.util.color("Constant") } end,
-      },
       -- stylua: ignore
       {
         function() return "  " .. require("dap").status() end,
@@ -638,11 +619,9 @@ local keys = {
   { "<leader>Z",  function() Snacks.zen.zoom() end, desc = "Toggle Zoom" },
   { "<leader>.",  function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
   { "<leader>S",  function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
-  { "<leader>n",  function() Snacks.notifier.show_history() end, desc = "Notification History" },
   { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete Buffer" },
   { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File" },
   --{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
-  { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
   -- in the terminal too, to hide it with the key that opened it
   { "<c-/>",      function() Snacks.terminal() end, desc = "Toggle Terminal", mode = { "n", "t" } },
   { "<c-_>",      function() Snacks.terminal() end, desc = "which_key_ignore", mode = { "n", "t" } },
