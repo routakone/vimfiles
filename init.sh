@@ -30,9 +30,21 @@ link_verbose "$L_GIT_ROOT/vim" "$nvimpath"
 [ -d "$HOME/.vimrc.d" ] || mkdir "$HOME/.vimrc.d"
 
 
+# Run Ex commands in nvim with the user's configuration and without a UI. A
+# failing command fails the call: as a plain "+cmd" it would have nvim exit with
+# 0, or stay open when the quit was chained after it. For the modules.
+nvim_batch() {
+  local nvim="$1" cmd rc=0 args=()
+  shift
+  for cmd; do
+    args+=("+lua local ok, err = pcall(vim.cmd, [[$cmd]]) if not ok then io.stderr:write(err, '\n') vim.cmd.cquit() end")
+  done
+  "$nvim" --headless "${args[@]}" +qall || rc=$?
+  # a headless nvim does not end its messages with a newline
+  echo >&2
+  return "$rc"
+}
 
 run_modules "$modbase" install
-
-nvim "+helptags ALL | UpdateRemotePlugins | quit"
 
 [ -z "$g_failed_modules" ] || error "failed modules: $g_failed_modules"
