@@ -352,7 +352,6 @@ set pumheight=10
 "set relativenumber " i need real numbers to scan where i am
 set ruler       " show the cursor position all the time, info in statusline but no need in ctrl-g
 set scrolloff=10
-set secure
 set selection=exclusive
 set shell=sh " setting this to bash breaks lsp
 set shiftwidth=2
@@ -574,8 +573,6 @@ noremap <leader>ve :exec ":e ".resolve(expand($MYVIMRC))<CR>
 nnoremap <silent> <leader>vs :call <sid>MyVimrcReload()<cr>
 
 "CONSISTENCE
-" Yank from the cursor to the end of the line, to be consistent with C and D.
-nnoremap Y y$
 "delete the space after the word also
 if has('nvim')
   " cw is then dw and an insert, and . repeats both
@@ -585,6 +582,9 @@ else
   " of a line the text goes before the space that precedes the word.
   nnoremap cw dwi
   nnoremap cW dWi
+  " Yank from the cursor to the end of the line, to be consistent with C and D.
+  " The default of nvim.
+  nnoremap Y y$
 endif
 
 nnoremap <Leader>ll :lwindow<CR>:ll<CR><c-w>bz<CR><CR>
@@ -601,17 +601,6 @@ cnoremap <c-a> <c-b>
 "cnoremap <c-f> <right>
 "cnoremap <left> <c-f>
 " }}}
-
-" {{{ Autocommands
-" this is important
-augroup LsAutocommands
-  au!
-  " in lua
-  "autocmd VimResized * execute "normal! \<c-w>="
-  "use only pastetoggle
-  autocmd InsertLeave  * set nopaste
-augroup END
-"}}}
 
 " Runs a:cmd with the variables of a:env in its environment, and takes them
 " away again: left in the environment of vim they would be inherited by
@@ -733,18 +722,12 @@ fun! s:external_plugins()
 
   let g:ale_fix_on_save = 0
 
-
-  let g:ale_rust_cargo_use_clippy = executable('cargo-clippy')
-  let g:ale_rust_cargo_check_tests = 1
-  let g:ale_rust_cargo_check_examples = 1
-  let g:ale_rust_analyzer_executable = 'rustana'
-
   " TODO sh not giving diagnostics
   " python not giving completions
   let g:ale_linters = {
 	\ 'sh': ['shell', 'bashate'],
 	\ 'rust': [],
-	\ 'go': ['golangci-lint', 'gofmt', 'golint', 'gopls', 'govet'],
+	\ 'go': ['golangci-lint', 'gofmt', 'gopls', 'govet'],
 	\ 'python': [],
 	\ 'lua': [],
 	\ 'ruby': [],
