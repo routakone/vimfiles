@@ -81,35 +81,8 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function(ev)
     -- highlighting
     pcall(vim.treesitter.start, ev.buf)
-    --local ft, lang = ev.match, vim.treesitter.language.get_lang(ev.match)
-    --if lang then
-    --  -- highlighting
-    --  pcall(vim.treesitter.start, ev.buf)
-
-    --  -- indents
-    --  -- vim.opt.indentexpr = "v:lua.LazyVim.treesitter.indentexpr()"
-
-    --  -- folds
-    --  -- handled by lsp
-    --  -- if LazyVim.set_default("foldmethod", "expr") then
-    --  --   LazyVim.set_default("foldexpr", "v:lua.LazyVim.treesitter.foldexpr()")
-    --  -- end
-    --end
   end,
 })
-
---require('mini.pairs').setup({
---  modes = { insert = true, command = true, terminal = false },
---  -- skip autopair when next character is one of these
---  skip_next = [=[[%w%%%'%[%"%.%`%$]]=],
---  -- skip autopair when the cursor is inside these treesitter nodes
---  skip_ts = { "string" },
---  -- skip autopair when next character is closing pair
---  -- and there are more closing pairs than opening pairs
---  skip_unbalanced = true,
---  -- better deal with markdown code blocks
---  markdown = true,
---})
 
 require('flash').setup({
 })
@@ -214,44 +187,6 @@ do
   end
 end
 
--- does not show verbose set notifications...
---require('noice').setup({
---  -- format = {
---  --   lsp_progress = { "{spinner} ", hl_group = "NoiceLspProgressSpinner" },
---  --   lsp_progress_done = false,
---  -- },
---  lsp = {
---    progress = {
---      -- use lsp_progress instead for less invasive notification
---      -- enabled = false,
---    },
---    override = {
---      ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
---      ["vim.lsp.util.stylize_markdown"] = true,
---      ["cmp.entry.get_documentation"] = true,
---    },
---  },
---  routes = {
---    {
---      filter = {
---        event = "msg_show",
---        any = {
---          { find = "%d+L, %d+B" },
---          { find = "; after #%d+" },
---          { find = "; before #%d+" },
---        },
---      },
---      view = "mini",
---    },
---  },
---  presets = {
---    bottom_search = true,
---    command_palette = true,
---    long_message_to_split = true,
---  },
---})
-
-
 require('bufferline').setup({
   options = {
     -- stylua: ignore
@@ -290,9 +225,6 @@ require'trouble'.setup({
 require'mini.icons'.setup()
 -- for the plugins that ask nvim-web-devicons: lualine, bufferline
 MiniIcons.mock_nvim_web_devicons()
-
--- i like mouse more than thinking about my every step
--- require'hardtime'.setup()
 
 require'gitsigns'.setup({
   signs = {
@@ -356,7 +288,6 @@ local lualine_opts = {
   options = {
     theme = "auto",
     globalstatus = vim.o.laststatus == 3,
-    disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
   },
   sections = {
     -- Other Status Line components
@@ -401,12 +332,6 @@ local lualine_opts = {
         cond = function() return package.loaded["dap"] and require("dap").status() ~= "" end,
         color = function() return { fg = Snacks.util.color("Debug") } end,
       },
-      -- stylua: ignore
-      -- {
-      --   require("lazy.status").updates,
-      --   cond = require("lazy.status").has_updates,
-      --   color = function() return { fg = Snacks.util.color("Special") } end,
-      -- },
       {
         'diff',
         symbols = {
@@ -529,15 +454,6 @@ require('blink.cmp').setup({
   },
 
   sources = {
-    -- default = { "lsp", "path", "snippets", "buffer", "copilot" },
-    -- providers = {
-    --   copilot = {
-    --     name = "copilot",
-    --     module = "blink-cmp-copilot",
-    --     score_offset = 100,
-    --     async = true,
-    --   },
-    -- },
     per_filetype = {
       ['copilot-chat'] = { },
       markdown = { },
@@ -613,7 +529,6 @@ local keys = {
   { "<leader>S",  function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
   { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete Buffer" },
   { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File" },
-  --{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
   -- in the terminal too, to hide it with the key that opened it
   { "<c-/>",      function() Snacks.terminal() end, desc = "Toggle Terminal", mode = { "n", "t" } },
   { "<c-_>",      function() Snacks.terminal() end, desc = "which_key_ignore", mode = { "n", "t" } },

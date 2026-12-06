@@ -85,34 +85,23 @@ if &loadplugins
     packadd! which-key
     packadd! snacks
     packadd! CopilotChat
-    " flickers
-    "packadd! nvim-notify
     packadd! nvim-treesitter
-    " not nice without notify
-    "packadd! nui
-    "packadd! noice
     packadd! nvim-solarized-lua
-    "packadd! colorbuddy
-    "packadd! neosolarized
     " hurts eyes
     packadd! tokyonight
-    " annoying
-    "packadd! render-markdown
     packadd! grug-far
     packadd! lualine
     packadd! trouble
     packadd! gitsigns
     packadd! catppuccin
-    "packadd! hardtime
     packadd! mini.icons
     packadd! bufferline
     packadd! friendly-snippets
     packadd! luasnip
     packadd! neogit
     packadd! flash
-    ""packadd! mini.pairs
-    "packadd! gruvbox-material
-    "packadd! everforest-nvim
+    " Tried and left out: nvim-notify flickers, noice is not nice without it,
+    " render-markdown is annoying.
   else
     packadd! vim-solarized8
     " These two come with Vim. nvim has both built in.
@@ -436,11 +425,8 @@ if &loadplugins && ($TERM =~# "alacritty\\|tmux\\|xterm\\|kitty" || has('gui_run
   if !has('nvim')
     colorscheme mysolarized8
   else
-    "colorscheme mysolarized
-
     "colorscheme tokyonight
     "colorscheme catppuccin-macchiato
-    "colorscheme gruvbox
 
     augroup mycolors
       au!
@@ -454,11 +440,7 @@ if &loadplugins && ($TERM =~# "alacritty\\|tmux\\|xterm\\|kitty" || has('gui_run
     "hi TabLine gui=nocombine
     "hi SnacksIndent guifg=#3b4261
     ""hi LspInlayHint guifg=#6E738E guibg=#303348
-    "colorscheme solarized8
-    "colorscheme neosolarized
     "hi Normal guifg=#93A1A1
-
-    "colorscheme everforest
   endif
 endif
 
@@ -467,10 +449,8 @@ let &colorcolumn='+' . join(range(0, 254), ',+')
 if v:progname !=# 'vi'
   set softtabstop=-1
 endif
-if has('nvim-0.3.1')
+if has('nvim')
   set fillchars+=eob:\              " suppress ~ at EndOfBuffer
-endif
-if exists('&inccommand')
   set inccommand=split                " live preview of :s results
 endif
 
@@ -515,8 +495,6 @@ if s:use_unicode
 else
   set listchars=tab:>\ ,trail:-,extends:>,precedes:<,nbsp:+
 endif
-
-syntax spell toplevel
 
 " Filetype specific settings
 augroup myfiletypes

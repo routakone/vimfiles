@@ -54,13 +54,7 @@ do
 
       local keys = {
         { "<leader>cl", function() Snacks.picker.lsp_config() end, desc = "Lsp Info" },
-        -- in snacks picker
-        --{ "gd", vim.lsp.buf.definition, desc = "Goto Definition", has = "definition" },
-        --{ "gr", vim.lsp.buf.references, desc = "References", nowait = true },
-        --{ "gI", vim.lsp.buf.implementation, desc = "Goto Implementation" },
-        --{ "gy", vim.lsp.buf.type_definition, desc = "Goto T[y]pe Definition" },
-        --{ "gD", vim.lsp.buf.declaration, desc = "Goto Declaration" },
-        --{ "K", function() return vim.lsp.buf.hover() end, desc = "Hover" },
+        -- gd, grr, gI, gy and gD are those of the picker, see init.lua
         { "gK", function() return vim.lsp.buf.signature_help() end, desc = "Signature Help", has = "signatureHelp" },
         { "<c-k>", function() return vim.lsp.buf.signature_help() end, mode = "i", desc = "Signature Help", has = "signatureHelp" },
         { "<leader>ca", vim.lsp.buf.code_action, desc = "Code Action", mode = { "n", "x" }, has = "codeAction" },
@@ -77,7 +71,6 @@ do
           end, desc = "Toggle Codelens", mode = { "n" }, has = "codeLens" },
         { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File", mode ={"n"}, has = { "workspace/didRenameFiles", "workspace/willRenameFiles" } },
         { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
-        --{ "<leader>cA", LazyVim.lsp.action.source, desc = "Source Action", has = "codeAction" },
         { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next Reference" },
         { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Prev Reference" },
         { "<a-n>", function() Snacks.words.jump(vim.v.count1, true) end, has = "documentHighlight", desc = "Next Reference" },
@@ -92,16 +85,6 @@ do
       end
     end,
   })
-
-  --vim.api.nvim_command('sign define LspDiagnosticsSignError text=')
-  --vim.api.nvim_command('sign define LspDiagnosticsSignWarning text=')
-  --vim.api.nvim_command('sign define LspDiagnosticsSignInformation text=ℹ')
-  --vim.api.nvim_command('sign define LspDiagnosticsSignHint text=➤')
-  --vim.api.nvim_command('highlight! link LspDiagnosticsSignError ALEErrorSign')
-  --vim.api.nvim_command('highlight! link LspDiagnosticsSignWarning ALEWarningSign')
-  --vim.api.nvim_command('highlight! link LspDiagnosticsSignInformation ALEInfoSign')
-  --vim.api.nvim_command('highlight! link LspDiagnosticsSignHint ALEInfoSign')
-
 
   local home = os.getenv("HOME")
   -- from where npm put it on some machines, or from PATH
@@ -309,24 +292,6 @@ do
     vim.lsp.config(server, config)
   end
 
-
-  -- lspconfig.jedi_language_server.setup {
-  --    root_dir = lspconfig.util.path.dirname,
-  --    --callbacks = {
-  --      --['textDocument/publishDiagnostics'] = multi_diagnostics_cb,
-  --    --},
-  --  }
-
-    -- setup autoformat
-    --LazyVim.format.register(LazyVim.lsp.formatter())
-
-    -- setup keymaps
-    --for server, server_opts in pairs(opts.servers) do
-    --  if type(server_opts) == "table" and server_opts.keys then
-    --    require("lazyvim.plugins.lsp.keymaps").set({ name = server ~= "*" and server or nil }, server_opts.keys)
-    --  end
-    --end
-
     -- inlay hints
       Snacks.util.lsp.on({ method = "textDocument/inlayHint" }, function(buffer)
         if
@@ -347,13 +312,6 @@ do
         })
       end)
 
-      -- makes the lsp crunch all the time
-    ---- code lens
-    --  Snacks.util.lsp.on({ method = "textDocument/codeLens" }, function(buffer)
-    --    vim.lsp.codelens.refresh()
-    --    vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
-    --      buffer = buffer,
-    --      callback = vim.lsp.codelens.refresh,
-    --    })
-    --  end)
+    -- The code lenses are not kept up to date by themselves: that makes the
+    -- server crunch all the time. <leader>cC shows them.
 end
