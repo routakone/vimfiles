@@ -1,6 +1,6 @@
 #!/bin/bash
 # Removes what is left of the submodules that are gone from the repository, as
-# after a pull that removed plugins: git leaves their working trees, their
+# after a pull that removed some: git leaves their working trees, their
 # sections in .git/config and their clones in .git/modules.
 # remove_submodule.sh asks about each. --force is passed to it.
 set -eu

@@ -2,7 +2,8 @@
 # Removes a submodule: its entry in the index and in .gitmodules, its working
 # tree, its section in .git/config and its clone in .git/modules. Also what is
 # left of a submodule that is already gone from the index, as after a pull that
-# removed it. A path may be given from any directory and in any spelling.
+# removed it: then what took its place at the path stays. A path may be given
+# from any directory and in any spelling.
 set -eu
 
 usage() {
@@ -174,12 +175,15 @@ remove() {
     return 0
   fi
 
+  # Not in the index. Something of a submodule may still be around. What is at
+  # the path now may be something else that took its place and stays: files of
+  # this repository, or a repository of its own.
+  local in_gitmodules="" other=""
   if is_tracked "$path"; then
-    die "tracked, but not a submodule: $path"
+    other="tracked in this repository"
+  elif [ -d "$path/.git" ]; then
+    other="a repository of its own"
   fi
-
-  # Not in the index. Something of a submodule may still be around.
-  local in_gitmodules=
   if name=$(name_in_gitmodules "$path"); then
     in_gitmodules=1
   else
@@ -188,11 +192,15 @@ remove() {
   check_name "$name"
   if [ -z "$in_gitmodules" ] && ! has_config "$name" && [ ! -d "$modules/$name" ] \
       && ! name_in_gitfile "$path" > /dev/null; then
-    die "not a submodule: $path"
+    die "not a submodule${other:+, $other}: $path"
   fi
-  ask "$path is not in the index. Remove what is left of the submodule${force:+ (forced)}?" "$path" || return 0
-
-  remove_worktree "$path"
+  if [ -n "$other" ]; then
+    ask "$path is $other now. Remove what is left of the submodule that was there?" "$path" || return 0
+    echo "Left $path as it is"
+  else
+    ask "$path is not in the index. Remove what is left of the submodule${force:+ (forced)}?" "$path" || return 0
+    remove_worktree "$path"
+  fi
   if [ -n "$in_gitmodules" ]; then
     git config -f .gitmodules --remove-section "submodule.$name"
     echo "Removed submodule.$name from .gitmodules, not staged"

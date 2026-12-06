@@ -20,4 +20,5 @@ changes or files of its own.
 ```
 
 git leaves the directory of a removed submodule, its section in `.git/config`
-and its clone in `.git/modules`. This removes them, asking about each.
+and its clone in `.git/modules`. This removes them, asking about each. What took
+the place of a submodule at its path, like a repository of its own, stays.
