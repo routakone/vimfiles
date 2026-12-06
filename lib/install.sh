@@ -38,11 +38,11 @@ log() {
       ;;
     notice)
       prefix='-- '
-      color='33'
+      color='1'
       ;;
     warn)
       prefix='W- '
-      color='31'
+      color='33'
       ;;
     error)
       prefix='E- '
@@ -51,11 +51,18 @@ log() {
   esac
   shift
   prefix="$prefix${g_log_prefix:-}"
-  if [ -n "$color" ]; then
+  # no escape codes into a file or a pipe
+  if [ -n "$color" ] && [ -t 2 ]; then
     printf "\033[${color}m%s\033[0m$nl" "$prefix$*" >&2
   else
     printf "%s$nl" "$prefix$*" >&2
   fi
+}
+
+# Tell which command stopped the calling script. Without this a script that dies
+# of set -e leaves only the message of that command, if it even has one.
+report_errors() {
+  trap 'log error "${0##*/}: line $LINENO: $BASH_COMMAND (exit $?)"' ERR
 }
 
 # Ask before replacing something. --force and BATCH answer yes. The answer comes

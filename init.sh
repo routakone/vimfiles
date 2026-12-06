@@ -12,10 +12,15 @@ nvimpath="$HOME/.config/nvim"
 modbase="$L_GIT_ROOT"/modules
 
 . "$L_LIB_PATH/install.sh"
+report_errors
+
 OPT_FORCE=false
-if [ "${1-}" = --force ]; then
-  OPT_FORCE=true
-fi
+for arg; do
+  case "$arg" in
+    --force) OPT_FORCE=true ;;
+    *) error "unknown argument: $arg (usage: init.sh [--force])" ;;
+  esac
+done
 
 log notice "(Re)Initializing $(basename "$PWD") with:"
 msg "vim path in $vimpath"
