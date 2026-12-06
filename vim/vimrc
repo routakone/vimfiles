@@ -745,6 +745,11 @@ fun! s:external_plugins()
   let g:ale_lint_on_filetype_changed = 0
 
   let g:ale_fix_on_save = 0
+  if has('nvim')
+    " The language servers are those of mylsp.lua. ALE does not see the ones
+    " set up with vim.lsp.config() and would start its own next to them.
+    let g:ale_disable_lsp = 1
+  endif
 
   " TODO sh not giving diagnostics
   " python not giving completions
@@ -760,7 +765,8 @@ fun! s:external_plugins()
 	\ 'javascript': ['xo'],
 	\ }
   let g:ale_set_loclist = 0
-  let g:ale_go_golangci_lint_options = '--fast'
+  " of golangci-lint 2, was --fast
+  let g:ale_go_golangci_lint_options = '--fast-only'
 
   let g:ale_fixers = {
         \   'javascript': [
