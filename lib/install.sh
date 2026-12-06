@@ -74,10 +74,17 @@ Ltmp() {
 
 
 prepare_gen() {
-  local src="$1" dstname="$2" perm="$3"
+  local src="$1" dstname="$2" perm="$3" tmp
   shift 3
-  sed "$@" "$src" > "$dstname"
-  chmod "$perm" "$dstname"
+  # Write next to the destination and rename, so that a failure leaves the old
+  # file as it was.
+  tmp=$(mktemp -- "$dstname.XXXXXX")
+  if sed "$@" "$src" > "$tmp" && chmod "$perm" "$tmp"; then
+    mv -f -- "$tmp" "$dstname"
+  else
+    rm -f -- "$tmp"
+    return 1
+  fi
 }
 
 install_file() {
