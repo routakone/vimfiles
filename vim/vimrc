@@ -307,6 +307,8 @@ set background=dark
 set belloff=all
 set cmdheight=1
 set completeopt=menuone,preview,noselect,noinsert
+" indentLine sets this to 2 in the buffers where it draws its lines: they are
+" concealed characters
 set conceallevel=0
 set confirm
 set cpoptions-=aAF
