@@ -663,7 +663,6 @@ endfunction
 function! s:AzurePipelinesLint()
     let l:lines = getline(1, 20)
     let l:id = ""
-    let l:org = ""
     let l:proj = ""
     let l:ref = ""
     let l:script_path = "checkyaml"
@@ -672,8 +671,6 @@ function! s:AzurePipelinesLint()
     for l:line in l:lines
         if l:line =~ '# azdev-id:'
             let l:id = trim(split(l:line, ':')[1])
-        elseif l:line =~ '# azdev-org:'
-            let l:org = trim(split(l:line, ':')[1])
         elseif l:line =~ '# azdev-project:'
             let l:proj = trim(split(l:line, ':')[1])
         elseif l:line =~ '# azdev-refname:'
@@ -689,8 +686,9 @@ function! s:AzurePipelinesLint()
         return
     endif
 
-    "let l:cmd = printf("%s %s %s %s %s", l:script_path, l:org, l:proj, l:id, expand('%'))
-    let l:cmd = printf("%s %s %s", l:script_path, l:id, shellescape(expand('%'))) . " " . join(l:param_args, " ")
+    " Everything from the file is quoted: a comment in a yaml file is not to run
+    " commands when the file is saved.
+    let l:cmd = printf("%s %s %s", l:script_path, shellescape(l:id), shellescape(expand('%'))) . " " . join(l:param_args, " ")
 
     let l:env = {}
     if !empty(l:proj) | let l:env.AZD_PROJECT = l:proj | endif
