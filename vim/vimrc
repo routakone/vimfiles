@@ -568,8 +568,8 @@ augroup myfiletypes
   autocmd BufNewFile  *_spec.rb 0put =\"require 'spec_helper'\" | 2
 
   autocmd FileType nasm,asm setlocal sw=8 sts=8 noexpandtab keywordprg=x86man
-  autocmd FileType asm setlocal makeprg=as\ -o\ %:r.o
-  autocmd FileType nasm setlocal makeprg=nasm\ -f\ bin\ -l\ %:r.lst
+  autocmd FileType asm setlocal makeprg=as\ -o\ %:r.o\ %
+  autocmd FileType nasm setlocal makeprg=nasm\ -f\ bin\ -l\ %:r.lst\ %
 augroup END
 
 " override settings forced in filetypes:
