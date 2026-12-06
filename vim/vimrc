@@ -604,6 +604,42 @@ augroup LsAutocommands
 augroup END
 "}}}
 
+" Runs a:cmd with the variables of a:env in its environment, and takes them
+" away again: left in the environment of vim they would be inherited by
+" everything it starts later, like a language server or a terminal.
+function! s:system_with_env(cmd, env) abort
+  let l:saved = {}
+  for l:name in keys(a:env)
+    let l:saved[l:name] = getenv(l:name)
+    call setenv(l:name, a:env[l:name])
+  endfor
+  try
+    return system(a:cmd)
+  finally
+    for l:name in keys(l:saved)
+      call setenv(l:name, l:saved[l:name])
+    endfor
+  endtry
+endfunction
+
+" The token for Azure DevOps: the one given in the environment, or one from az,
+" which is asked for a new one a minute before the old one expires.
+function! s:az_token() abort
+  if !empty($ACCESS_TOKEN)
+    return $ACCESS_TOKEN
+  endif
+  " is valid for 5 min at min
+  if !exists('g:az_token_data') || localtime() + 60 >= g:az_token_data.expiry
+    let l:raw = system("az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798")
+    if v:shell_error != 0
+      throw 'az: no access token: ' . trim(l:raw)
+    endif
+    let l:json = json_decode(l:raw)
+    let g:az_token_data = {'expiry': str2nr(l:json.expires_on), 'token': l:json.accessToken}
+  endif
+  return g:az_token_data.token
+endfunction
+
 function! s:AzurePipelinesLint()
     let l:lines = getline(1, 20)
     let l:id = ""
@@ -636,21 +672,17 @@ function! s:AzurePipelinesLint()
     "let l:cmd = printf("%s %s %s %s %s", l:script_path, l:org, l:proj, l:id, expand('%'))
     let l:cmd = printf("%s %s %s", l:script_path, l:id, shellescape(expand('%'))) . " " . join(l:param_args, " ")
 
-    if !empty(l:proj) | let $AZD_PROJECT = l:proj | endif
-    if !empty(l:ref) | let $AZD_REFNAME = l:ref | endif
+    let l:env = {}
+    if !empty(l:proj) | let l:env.AZD_PROJECT = l:proj | endif
+    if !empty(l:ref) | let l:env.AZD_REFNAME = l:ref | endif
+    try
+      let l:env.ACCESS_TOKEN = s:az_token()
+    catch /^az: /
+      echohl ErrorMsg | echom v:exception | echohl None
+      return
+    endtry
 
-    " is valid for 5 min at min
-    if exists('g:az_token_data') && (localtime() + 60) < g:az_token_data.expiry
-      let $ACCESS_TOKEN = g:az_token_data.token
-    endif
-    if empty($ACCESS_TOKEN)
-      let l:raw = system("az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798")
-      let l:json = json_decode(l:raw)
-      let g:az_token_data = {'expiry': str2nr(l:json.expires_on), 'token': l:json.accessToken}
-      let $ACCESS_TOKEN = g:az_token_data.token
-    endif
-
-    let l:output = system(l:cmd)
+    let l:output = s:system_with_env(l:cmd, l:env)
 
     if v:shell_error != 0
       " Attempt to find line number for Quickfix
