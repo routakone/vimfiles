@@ -1,6 +1,6 @@
 %define PERM 5
 %define DEFBITS 64
-%defstr ELF_HDR !%HOME/.vim/skel/elf_hdr.mac
+%defstr ELF_HDR %!HOME/.vim/skel/elf_hdr.mac
 %include ELF_HDR
 
 

@@ -542,10 +542,11 @@ augroup myfiletypes
   "comply with psr2
   autocmd FileType php setlocal keywordprg=pman sw=4 sts=4
 
-  autocmd BufRead  *.s  let b:asmsyntax = "asm"
-  autocmd BufRead  *.asm  let b:asmsyntax = "nasm"
-  autocmd BufNewFile  *.s  0r ~/.vim/skel/gas.s | let b:asmsyntax = "asm"
-  autocmd BufNewFile  *.asm,*.lst 0r ~/.vim/skel/nasm.asm | let b:asmsyntax = "nasm"
+  " *.s is for as and *.asm for nasm. The detection takes both for as, and
+  " has decided before a b:asmsyntax set here would tell it otherwise.
+  autocmd BufRead,BufNewFile  *.asm  set filetype=nasm
+  autocmd BufNewFile  *.s  0r ~/.vim/skel/gas.s
+  autocmd BufNewFile  *.asm  0r ~/.vim/skel/nasm.asm
 
   autocmd BufNewFile  *_spec.rb 0put =\"require 'spec_helper'\" | 2
 
