@@ -306,11 +306,15 @@ function! <sid>init_local(set_private)
   endif
 endfun
 
+" This file. In nvim $MYVIMRC is init.lua, which cannot be loaded twice: the
+" setup of some plugins fails the second time.
+let s:vimrc = expand('<sfile>:p')
+
 if !exists('*<sid>MyVimrcReload')
   " cannot redefine a function in use
   fun <sid>MyVimrcReload() abort
     let l:foldlevel = &l:foldlevel
-    source $MYVIMRC
+    execute 'source' fnameescape(s:vimrc)
     "call lightline#init()
     "call lightline#update()
     filetype detect

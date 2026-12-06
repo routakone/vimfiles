@@ -65,7 +65,16 @@ do
         { "<c-k>", function() return vim.lsp.buf.signature_help() end, mode = "i", desc = "Signature Help", has = "signatureHelp" },
         { "<leader>ca", vim.lsp.buf.code_action, desc = "Code Action", mode = { "n", "x" }, has = "codeAction" },
         { "<leader>cc", vim.lsp.codelens.run, desc = "Run Codelens", mode = { "n", "x" }, has = "codeLens" },
-        { "<leader>cC", vim.lsp.codelens.refresh, desc = "Refresh & Display Codelens", mode = { "n" }, has = "codeLens" },
+        { "<leader>cC", function()
+            -- 0.12 keeps the lenses of a buffer up to date once they are enabled,
+            -- and warns about refresh()
+            if vim.lsp.codelens.enable then
+              local filter = { bufnr = vim.api.nvim_get_current_buf() }
+              vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled(filter), filter)
+            else
+              vim.lsp.codelens.refresh()
+            end
+          end, desc = "Toggle Codelens", mode = { "n" }, has = "codeLens" },
         { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File", mode ={"n"}, has = { "workspace/didRenameFiles", "workspace/willRenameFiles" } },
         { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
         --{ "<leader>cA", LazyVim.lsp.action.source, desc = "Source Action", has = "codeAction" },

@@ -636,8 +636,9 @@ local keys = {
   -- in the terminal too, to hide it with the key that opened it
   { "<c-/>",      function() Snacks.terminal() end, desc = "Toggle Terminal", mode = { "n", "t" } },
   { "<c-_>",      function() Snacks.terminal() end, desc = "which_key_ignore", mode = { "n", "t" } },
-  { "]]",         function() Snacks.words.jump(vim.v.count1) end, desc = "Next Reference", mode = { "n", "t" } },
-  { "[[",         function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev Reference", mode = { "n", "t" } },
+  -- not in the terminal: there the brackets would never reach the shell
+  { "]]",         function() Snacks.words.jump(vim.v.count1) end, desc = "Next Reference" },
+  { "[[",         function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev Reference" },
 
   { "<leader>dps", function() Snacks.profiler.scratch() end, desc = "Profiler Scratch Buffer" },
 
