@@ -529,11 +529,12 @@ augroup myfiletypes
   autocmd FileType c,cpp setlocal keywordprg=info\ --vi-keys
 
   autocmd FileType gitcommit setlocal spell
-  autocmd FileType markdown setlocal signcolumn=number showbreak= relativenumber nonumber breakindent linebreak
+  " showbreak=NONE: an empty local value would mean the global one
+  autocmd FileType markdown setlocal signcolumn=number showbreak=NONE relativenumber nonumber breakindent linebreak
   " diary is recognized as bigfile with snacks bigfile enabled
-  autocmd FileType bigfile setlocal signcolumn=number showbreak= relativenumber nonumber breakindent linebreak
+  autocmd FileType bigfile setlocal signcolumn=number showbreak=NONE relativenumber nonumber breakindent linebreak
   " shiftwidt so that folds work
-  autocmd FileType man setlocal iskeyword+=(,) shiftwidth=2 showbreak= virtualedit=all nocursorline foldlevel=1
+  autocmd FileType man setlocal iskeyword+=(,) shiftwidth=2 showbreak=NONE virtualedit=all nocursorline foldlevel=1
 
   autocmd FileType vim setlocal keywordprg=:help
 
