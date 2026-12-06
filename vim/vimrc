@@ -510,7 +510,7 @@ augroup myfiletypes
   autocmd FileType vim setlocal keywordprg=:help
   autocmd FileType vim setlocal foldexpr=getline(v\:lnum)=~'^\"\ Section\:'?'>1'\:getline(v\:lnum)=~#'^fu'?'a1'\:getline(v\:lnum)=~#'^endf'?'s1'\:'='
 
-  autocmd FileType ruby compiler ruby | set makeprg=ruby\ %
+  autocmd FileType ruby compiler ruby | setlocal makeprg=ruby\ %
 
   autocmd FileType tex setlocal textwidth=80
 
