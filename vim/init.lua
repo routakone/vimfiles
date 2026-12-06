@@ -142,19 +142,10 @@ vim.api.nvim_create_autocmd("FileType", {
 --  markdown = true,
 --})
 
-require('tokyonight').setup({
-})
-
 require('flash').setup({
 })
 
 require('dap-go').setup()
-
- require('catppuccin').setup({
-   --background = {
-     --dark = 'macchiato'
-   --}
- })
 
 require('which-key').setup({
   preset = 'helix',
