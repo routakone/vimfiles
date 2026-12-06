@@ -2,7 +2,7 @@ vim.g.snacks_animate = true
 
 -- todo install conform
 
--- icons used by other plugins
+-- icons used by the diagnostics and the plugins
 -- stylua: ignore
 local icons = {
   ft = {
@@ -50,6 +50,21 @@ vim.opt.fillchars = {
 -- vim.opt.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus" -- Sync with system clipboard
 -- i want to work with multiple clipboards
 vim.opt.pumblend = 10
+
+-- By default the text of a diagnostic is seen only by asking for it, and the
+-- signs are letters.
+vim.diagnostic.config({
+  -- at the end of the line
+  virtual_text = { spacing = 4, source = "if_many", prefix = "●" },
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = icons.diagnostics.Error,
+      [vim.diagnostic.severity.WARN] = icons.diagnostics.Warn,
+      [vim.diagnostic.severity.HINT] = icons.diagnostics.Hint,
+      [vim.diagnostic.severity.INFO] = icons.diagnostics.Info,
+    },
+  },
+})
 
 require('lsp-progress').setup({
   client_format = function(_, spinner, series_messages)
