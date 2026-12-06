@@ -663,7 +663,8 @@ local keys = {
     desc = "Symbols (Trouble)",
   },
   {
-    "<leader>cl",
+    -- <leader>cl is "Lsp Info" in the buffers that have a server, see mylsp.lua
+    "<leader>cS",
     "<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
     desc = "LSP Definitions / references / ... (Trouble)",
   },
