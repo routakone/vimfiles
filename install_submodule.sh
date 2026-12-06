@@ -10,7 +10,9 @@ name=${name##*/}
 # names it by default
 git submodule add "$url" vim/pack/light/opt/"$name"
 
-#vim "+helptags ALL" +q
-#nvim "+helptags ALL" "+UpdateRemotePlugins" +q
-nvim -u NONE -N "+packadd $name | helptags ALL | quit"
+# Separate commands: chained with "|" a failing one would skip the quit and leave
+# nvim open.
+nvim --headless -u NONE "+packadd $name" "+helptags ALL" +qall
+# a headless nvim does not end its messages with a newline
+echo
 echo "Run UpdateRemotePlugins if necessary"
