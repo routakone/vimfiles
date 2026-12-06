@@ -577,8 +577,15 @@ nnoremap <silent> <leader>vs :call <sid>MyVimrcReload()<cr>
 " Yank from the cursor to the end of the line, to be consistent with C and D.
 nnoremap Y y$
 "delete the space after the word also
-nnoremap cw dwi
-nnoremap cW dWi
+if has('nvim')
+  " cw is then dw and an insert, and . repeats both
+  set cpoptions-=_
+else
+  " Vim has no such flag. Here . repeats only the insert, and on the last word
+  " of a line the text goes before the space that precedes the word.
+  nnoremap cw dwi
+  nnoremap cW dWi
+endif
 
 nnoremap <Leader>ll :lwindow<CR>:ll<CR><c-w>bz<CR><CR>
 
