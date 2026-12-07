@@ -745,6 +745,9 @@ local keys = {
       widgets.centered_float(widgets.frames)
     end, desc = "Frames" },
   -- <leader>dT, the test under the cursor, is set for go where dap-go is set up
+  -- The keys above without the <leader>d, one after another: to step through
+  -- the code with a key for a step.
+  { "<leader>d<space>", function() require("which-key").show({ keys = "<leader>d", loop = true }) end, desc = "Debug Keys until <esc>" },
 
   {
     "<leader>xx",
