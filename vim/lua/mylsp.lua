@@ -67,6 +67,10 @@ do
         { "grr", function() Snacks.picker.lsp_references() end, nowait = true, desc = "References", has = "references" },
         { "gI", function() Snacks.picker.lsp_implementations() end, desc = "Goto Implementation", has = "implementation" },
         { "gy", function() Snacks.picker.lsp_type_definitions() end, desc = "Goto T[y]pe Definition", has = "typeDefinition" },
+        -- nvim gives K to the server only where 'keywordprg' is not set, and
+        -- for C it is: K asked info about the functions of the project.
+        -- <leader>K is 'keywordprg', see keymaps.lua.
+        { "K", function() return vim.lsp.buf.hover() end, desc = "Hover", has = "hover" },
         { "gK", function() return vim.lsp.buf.signature_help() end, desc = "Signature Help", has = "signatureHelp" },
         { "<c-k>", function() return vim.lsp.buf.signature_help() end, mode = "i", desc = "Signature Help", has = "signatureHelp" },
         { "<leader>ca", vim.lsp.buf.code_action, desc = "Code Action", mode = { "n", "x" }, has = "codeAction" },
