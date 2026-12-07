@@ -347,7 +347,10 @@ require('snacks').setup({
       projects = { dev = { "~/repo", "~/dev", "~/projects" } },
     },
   },
-  image = {},
+  -- Image files only. Not the images of a document: those it fetches from
+  -- their URLs when the file is opened, and gives to ImageMagick, and the
+  -- formulas of the file to pdflatex.
+  image = { doc = { enabled = false } },
   -- otherwise the previous plugins kill the performance. even profiler does not
   -- show why
   bigfile = {
