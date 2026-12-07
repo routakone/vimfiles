@@ -653,16 +653,22 @@ function! s:AzurePipelinesLint()
     let l:param_args = []
 
     for l:line in l:lines
-        if l:line =~ '# azdev-id:'
-            let l:id = trim(split(l:line, ':')[1])
-        elseif l:line =~ '# azdev-project:'
-            let l:proj = trim(split(l:line, ':')[1])
-        elseif l:line =~ '# azdev-refname:'
-            let l:ref = trim(split(l:line, ':')[1])
-	elseif l:line =~ '# azdev-param:'
+        " The value is all that follows the first colon: it may have colons of
+        " its own, as a url has.
+        let l:match = matchlist(l:line, '\C# azdev-\(id\|project\|refname\|param\):\(.*\)')
+        if empty(l:match)
+            continue
+        endif
+        let l:value = trim(l:match[2])
+        if l:match[1] ==# 'id'
+            let l:id = l:value
+        elseif l:match[1] ==# 'project'
+            let l:proj = l:value
+        elseif l:match[1] ==# 'refname'
+            let l:ref = l:value
+        else
             " Push the raw 'key=value' string into our list
-            let l:kv = trim(split(l:line, ':')[1])
-            call add(l:param_args, shellescape(l:kv))
+            call add(l:param_args, shellescape(l:value))
         endif
     endfor
 
