@@ -234,6 +234,7 @@ require('conform').setup({
   formatters_by_ft = {
     go = { 'gofmt', lsp_format = 'never' },
     javascript = { 'xo', lsp_format = 'never' },
+    json = { 'jq' },
     -- pylsp formats only with a plugin for it
     python = { 'ruff_format', 'black', stop_after_first = true },
     rust = { 'rustfmt', lsp_format = 'never' },
