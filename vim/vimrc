@@ -91,6 +91,8 @@ if &loadplugins
     packadd! bufferline
     packadd! friendly-snippets
     packadd! neogit
+    " the diffs of neogit, side by side: its d has nothing to show without
+    packadd! diffview-plus
     packadd! flash
     " Tried and left out: nvim-notify flickers, noice is not nice without it,
     " render-markdown is annoying.

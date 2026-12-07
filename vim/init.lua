@@ -849,6 +849,10 @@ local keys = {
   },
 
   { "<leader>gg", neogit.open, desc = "Open Neogit UI" },
+  -- The changes of the work tree, each file side by side, in a tab of its own.
+  -- The key closes it too. The d of neogit opens the same for a commit, a
+  -- range or a stash.
+  { "<leader>gD", "<Cmd>DiffviewToggle<CR>", desc = "Diff of the Changes (diffview)" },
 
   -- CopilotChat; in the visual mode with the selection
   { "<leader>aa", "<Cmd>CopilotChatToggle<CR>", desc = "Toggle Chat", mode = { "n", "x" } },

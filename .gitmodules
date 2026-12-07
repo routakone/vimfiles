@@ -94,3 +94,6 @@
 [submodule "vim/pack/light/opt/nvim-lint"]
 	path = vim/pack/light/opt/nvim-lint
 	url = https://github.com/mfussenegger/nvim-lint.git
+[submodule "vim/pack/light/opt/diffview-plus"]
+	path = vim/pack/light/opt/diffview-plus
+	url = https://github.com/dlyongemallo/diffview-plus.nvim.git
