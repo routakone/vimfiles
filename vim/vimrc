@@ -61,7 +61,6 @@ let s:use_unicode = !has('win32') && (&termencoding ==# 'utf-8' || &encoding ==#
 if &loadplugins
   packadd! Colorizer
   packadd! ale
-  packadd! indentLine
   packadd! vim-eunuch
   packadd! vim-fugitive
   packadd! vim-glsl
@@ -326,8 +325,6 @@ set background=dark
 set belloff=all
 set cmdheight=1
 set completeopt=menuone,preview,noselect,noinsert
-" indentLine sets this to 2 in the buffers where it draws its lines: they are
-" concealed characters
 set conceallevel=0
 set confirm
 set cursorline
@@ -495,6 +492,44 @@ if s:use_unicode
 else
   set listchars=tab:>\ ,trail:-,extends:>,precedes:<,nbsp:+
 endif
+
+" Indent guides: a bar at each level of an indent of spaces, drawn by
+" 'listchars', so only where 'list' is on. An indent of tabs has the character
+" of the tab. b:indent_guides turns them on or off in a buffer, whatever its
+" type: see :IndentGuides.
+let s:indent_guide = s:use_unicode ? "\u2502" : '|'
+" Not in prose, and not in a diff: there the first column is not of the indent
+let s:no_indent_guides = ['man', 'help', 'markdown', 'tex', 'text', 'diff', 'git', 'gitcommit']
+function! s:IndentGuides() abort
+  let l:on = &expandtab && empty(&buftype) && index(s:no_indent_guides, &filetype) < 0
+  " without a local value the window has the global one
+  let l:listchars = ''
+  if get(b:, 'indent_guides', l:on)
+    let l:listchars = &g:listchars . ',leadmultispace:' . s:indent_guide . repeat(' ', shiftwidth() - 1)
+  endif
+  " 'listchars' is of a window, the indent of a buffer
+  try
+    for l:win in win_findbuf(bufnr('%'))
+      " what the window shows now: its own value or the global one
+      if getwinvar(l:win, '&listchars') !=# (empty(l:listchars) ? &g:listchars : l:listchars)
+        " sets the value of the window, as :setlocal
+        call setwinvar(l:win, '&listchars', l:listchars)
+      endif
+    endfor
+  catch /^Vim\%((\a\+)\)\=:E\%(12\|48\):/
+    " A modeline set the indent, and nothing of a window is set from its
+    " sandbox. BufWinEnter comes after the modelines.
+  endtry
+endfunction
+" :IndentGuides shows them in the buffer, :IndentGuides! hides them
+command! -bar -bang IndentGuides let b:indent_guides = <bang>1 | call s:IndentGuides()
+augroup my_indent_guides
+  au!
+  " FileType: a filetype plugin sets the indent, and an option set from an
+  " autocommand does not trigger OptionSet
+  autocmd BufWinEnter,FileType * call s:IndentGuides()
+  autocmd OptionSet shiftwidth,tabstop,expandtab call s:IndentGuides()
+augroup END
 
 " Filetype specific settings
 augroup myfiletypes
@@ -715,16 +750,6 @@ augroup END
 " {{{ Plugins
 fun! s:external_plugins()
   let g:jsonnet_fmt_on_save = 0
-
-  let g:indentLine_fileTypeExclude = ['man', 'help', 'markdown', 'tex']
-  if has('nvim')
-    " the treesitter query of json hides the quotes where conceallevel is not 0
-    let g:indentLine_fileTypeExclude += ['json', 'jsonc', 'json5']
-  endif
-  " filetypeexlucsion fires too late for man?
-  let g:indentLine_bufNameExclude = ['man://']
-  let g:markdown_syntax_conceal=0
-  let g:vim_json_conceal=0
 
   "LINTING: statusline, lsp, ale
 

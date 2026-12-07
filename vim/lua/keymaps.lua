@@ -138,12 +138,12 @@ Snacks.toggle.treesitter():map("<leader>uT")
 Snacks.toggle.option("background", { off = "light", on = "dark" , name = "Dark Background" }):map("<leader>ub")
 Snacks.toggle.dim():map("<leader>uD")
 Snacks.toggle.animate():map("<leader>ua")
--- the indent guides are those of indentLine: Snacks.indent is not enabled
+-- the indent guides are those of the vimrc, of 'listchars': Snacks.indent is
+-- not enabled
 Snacks.toggle.new({
   name = "Indent Guides",
-  -- the ids of its matches in the window: none when it is off
-  get = function() return not vim.tbl_isempty(vim.w.indentLine_indentLineId or {}) end,
-  set = function(state) vim.cmd(state and "IndentLinesEnable" or "IndentLinesDisable") end,
+  get = function() return vim.wo.listchars:find("leadmultispace", 1, true) ~= nil end,
+  set = function(state) vim.cmd(state and "IndentGuides" or "IndentGuides!") end,
 }):map("<leader>ug")
 Snacks.toggle.scroll():map("<leader>uS")
 Snacks.toggle.profiler():map("<leader>dpp")

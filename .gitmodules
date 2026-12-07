@@ -40,9 +40,6 @@
 [submodule "vim/pack/light/opt/vim-jsonnet"]
 	path = vim/pack/light/opt/vim-jsonnet
 	url = https://github.com/google/vim-jsonnet.git
-[submodule "vim/pack/light/opt/indentLine"]
-	path = vim/pack/light/opt/indentLine
-	url = https://github.com/Yggdroot/indentLine.git
 [submodule "vim/pack/light/opt/nvim-dap"]
 	path = vim/pack/light/opt/nvim-dap
 	url = https://github.com/mfussenegger/nvim-dap.git
