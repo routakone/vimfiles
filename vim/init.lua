@@ -129,6 +129,14 @@ require('flash').setup({
 })
 
 require('dap-go').setup()
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("my_dap_go", { clear = true }),
+  pattern = "go",
+  callback = function(ev)
+    vim.keymap.set("n", "<leader>dT", function() require("dap-go").debug_test() end,
+      { buffer = ev.buf, silent = true, desc = "Debug Nearest Test" })
+  end,
+})
 
 -- gdb is the adapter itself, from its version 14. <leader>dc asks which of
 -- these to run.
@@ -661,7 +669,7 @@ local keys = {
       local widgets = require("dap.ui.widgets")
       widgets.centered_float(widgets.frames)
     end, desc = "Frames" },
-  { "<leader>dT", function() require("dap-go").debug_test() end, desc = "Debug Nearest Test (Go)" },
+  -- <leader>dT, the test under the cursor, is set for go where dap-go is set up
 
   {
     "<leader>xx",
