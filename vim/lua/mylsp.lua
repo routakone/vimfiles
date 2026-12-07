@@ -49,6 +49,12 @@ do
       -- The server attaches once it has started, and by then another buffer
       -- may be the current one, so name the buffer and its windows.
 
+      -- nvim gives gq to a server that formats a range, and then gq does not
+      -- wrap text to 'textwidth' any more. <leader>cf formats with the server.
+      if vim.bo[args.buf].formatexpr == 'v:lua.vim.lsp.formatexpr()' then
+        vim.bo[args.buf].formatexpr = ''
+      end
+
       -- avoid flickering signcolumn when lsp is on
       buf_win_options(args.buf, 'signcolumn', { signcolumn = 'yes' })
 
