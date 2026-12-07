@@ -574,10 +574,18 @@ augroup myfiletypes
   autocmd FileType nasm setlocal makeprg=nasm\ -f\ bin\ -l\ %:r.lst\ %
 augroup END
 
+" Only prose is wrapped at 'textwidth' as it is written: code would be cut in
+" the middle of a string. Its comments are still wrapped, that is the c of
+" 'formatoptions'. bigfile is what the diary is taken for.
+let s:prose = ['asciidoc', 'bigfile', 'gitcommit', 'mail', 'markdown', 'plaintex', 'rst', 'tex', 'text', 'typst']
+
 " override settings forced in filetypes:
 augroup lateoptions
   au!
   autocmd FileType * set formatoptions-=o
+  " Many filetype plugins take the t out, these are for the rest of them. A
+  " buffer without a type is left as it is.
+  autocmd FileType * if index(s:prose, get(split(&filetype, '\.'), 0, '')) < 0 | setlocal formatoptions-=t | endif
 augroup END
 " }}}
 
