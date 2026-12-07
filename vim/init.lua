@@ -316,8 +316,6 @@ require'gitsigns'.setup({
   end,
 })
 
-require("luasnip.loaders.from_vscode").lazy_load()
-
 local neogit = require('neogit')
 
 local function keymap()
@@ -436,10 +434,6 @@ require("grug-far").setup({
 
 -- Plugin configuration
 require('blink.cmp').setup({
-  snippets = {
-    preset = "luasnip"
-  },
-
   keymap = {
     preset = 'default',
     --["<C-y>"] = { "select_and_accept" }
@@ -491,7 +485,22 @@ require('blink.cmp').setup({
     per_filetype = {
       ['copilot-chat'] = { },
       markdown = { },
-    }
+    },
+    providers = {
+      snippets = {
+        opts = {
+          -- friendly-snippets by its real path. Found by itself it is under
+          -- the path of the config, which is a link to the repository, and
+          -- blink takes what is there for my own snippets: it warns of each
+          -- one it cannot parse, and there are some 200 of them.
+          friendly_snippets = false,
+          search_paths = {
+            vim.fn.stdpath("config") .. "/snippets",
+            vim.uv.fs_realpath(vim.fn.stdpath("config") .. "/pack/light/opt/friendly-snippets"),
+          },
+        },
+      },
+    },
   }
 })
 

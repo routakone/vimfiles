@@ -76,9 +76,6 @@
 [submodule "vim/pack/light/opt/mini.icons"]
 	path = vim/pack/light/opt/mini.icons
 	url = https://github.com/nvim-mini/mini.icons.git
-[submodule "vim/pack/light/opt/luasnip"]
-	path = vim/pack/light/opt/luasnip
-	url = https://github.com/L3MON4D3/LuaSnip.git
 [submodule "vim/pack/light/opt/neogit"]
 	path = vim/pack/light/opt/neogit
 	url = https://github.com/NeogitOrg/neogit.git

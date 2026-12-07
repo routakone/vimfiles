@@ -89,7 +89,6 @@ if &loadplugins
     packadd! mini.icons
     packadd! bufferline
     packadd! friendly-snippets
-    packadd! luasnip
     packadd! neogit
     packadd! flash
     " Tried and left out: nvim-notify flickers, noice is not nice without it,
