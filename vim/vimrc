@@ -543,9 +543,9 @@ augroup myfiletypes
 
   autocmd FileType gitcommit setlocal spell
   " showbreak=NONE: an empty local value would mean the global one
-  autocmd FileType markdown setlocal signcolumn=number showbreak=NONE relativenumber nonumber breakindent linebreak
+  autocmd FileType markdown setlocal showbreak=NONE relativenumber nonumber breakindent linebreak
   " diary is recognized as bigfile with snacks bigfile enabled
-  autocmd FileType bigfile setlocal signcolumn=number showbreak=NONE relativenumber nonumber breakindent linebreak
+  autocmd FileType bigfile setlocal showbreak=NONE relativenumber nonumber breakindent linebreak
   " shiftwidt so that folds work
   autocmd FileType man setlocal iskeyword+=(,) shiftwidth=2 showbreak=NONE virtualedit=all nocursorline foldlevel=1
 
