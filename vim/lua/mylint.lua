@@ -239,8 +239,18 @@ require('conform').setup({
     rust = { 'rustfmt', lsp_format = 'never' },
     terraform = { 'terraform_fmt', lsp_format = 'never' },
     typescript = { 'eslint', lsp_format = 'never' },
-    -- every file type, after its own formatters
-    ['*'] = { 'trim_newlines', 'trim_whitespace' },
+    -- Every file type, after its own formatters. Not where the spaces at the
+    -- end of a line mean something: two of them are a line break in markdown,
+    -- and one is an empty line of the context in a diff.
+    ['*'] = function(bufnr)
+      local filetype = vim.bo[bufnr].filetype
+      if filetype == 'diff' then
+        return {}
+      elseif filetype == 'markdown' then
+        return { 'trim_newlines' }
+      end
+      return { 'trim_newlines', 'trim_whitespace' }
+    end,
   },
   formatters = {
     -- conform has neither. xo writes the fixed text out.
