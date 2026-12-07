@@ -102,8 +102,8 @@ map("n", "<leader>xq", function()
   end
 end, { desc = "Quickfix List" })
 
-map("n", "[q", vim.cmd.cprev, { desc = "Previous Quickfix" })
-map("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
+-- [q and ]q are those of nvim: they take a count, and at the end of the list
+-- they say so in one line
 
 -- diagnostic
 local diagnostic_goto = function(next, severity)
