@@ -197,6 +197,7 @@ do
       },
       bashls = {},
       vimls = {},
+      terraformls = {},
       gopls = {
         cmd = { home .. "/.vim/shims/gopls" },
         settings = {
