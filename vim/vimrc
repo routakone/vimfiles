@@ -63,14 +63,12 @@ if &loadplugins
   packadd! ale
   packadd! vim-eunuch
   packadd! vim-fugitive
-  packadd! vim-glsl
   packadd! vim-repeat
   packadd! vim-scriptease
   packadd! vim-surround
   packadd! vim-unimpaired
   packadd! vimchant
   packadd! vim-jsonnet
-  packadd! vim-terraform
 
   if has('nvim')
     packadd! nvim-lspconfig
@@ -562,6 +560,9 @@ augroup myfiletypes
   autocmd BufRead,BufNewFile  *.asm  set filetype=nasm
   " Jenkinsfile is groovy for both vims, but not under these names
   autocmd BufRead,BufNewFile  Jenkinsfile*,*.jenkinsfile,*.Jenkinsfile  setfiletype groovy
+  " They give *.tfvars a filetype of its own, which has no syntax and no
+  " 'commentstring'. It is written as terraform is.
+  autocmd BufRead,BufNewFile  *.tfvars  set filetype=terraform
   autocmd BufNewFile  *.s  0r ~/.vim/skel/gas.s
   autocmd BufNewFile  *.asm  0r ~/.vim/skel/nasm.asm
 

@@ -25,9 +25,6 @@
 [submodule "vim/pack/light/opt/vim-sensible"]
 	path = vim/pack/light/opt/vim-sensible
 	url = https://github.com/tpope/vim-sensible.git
-[submodule "vim/pack/light/opt/vim-glsl"]
-	path = vim/pack/light/opt/vim-glsl
-	url = https://github.com/tikhomirov/vim-glsl.git
 [submodule "vim/pack/light/opt/nvim-lspconfig"]
 	path = vim/pack/light/opt/nvim-lspconfig
 	url = https://github.com/neovim/nvim-lspconfig.git
@@ -43,9 +40,6 @@
 [submodule "vim/pack/light/opt/nvim-dap-go"]
 	path = vim/pack/light/opt/nvim-dap-go
 	url = https://github.com/leoluz/nvim-dap-go.git
-[submodule "vim/pack/light/opt/vim-terraform"]
-	path = vim/pack/light/opt/vim-terraform
-	url = https://github.com/hashivim/vim-terraform.git
 [submodule "vim/pack/light/opt/friendly-snippets"]
 	path = vim/pack/light/opt/friendly-snippets
 	url = https://github.com/rafamadriz/friendly-snippets.git
