@@ -599,6 +599,33 @@ require('blink.cmp').setup({
 -- the sidebar of <leader>ds, made when it is first asked for
 local dap_scopes
 
+-- 'selection' is exclusive, and the plugins count the end of a selection by
+-- themselves: snacks and grug-far take a character too many, flash one too few.
+
+-- The lines of the selection, or nothing when not in the visual mode.
+local function selected_lines()
+  local mode = vim.fn.mode()
+  if mode == "v" or mode == "V" or mode == "\22" then
+    -- this one follows the option
+    return vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
+  end
+end
+
+-- flash selects a node up to its last character, which the option leaves out:
+-- the cursor goes one further. Not for an operator, flash sees to that itself.
+local function flash_select(select)
+  return function()
+    local exclusive = vim.o.selection == "exclusive" and vim.fn.mode(true):sub(1, 2) ~= "no"
+    select()
+    if exclusive and vim.fn.mode() == "v" then
+      -- flash puts the option back only later, and until then the cursor
+      -- cannot go past the end of a line
+      vim.go.selection = "exclusive"
+      vim.cmd("normal! l")
+    end
+  end
+end
+
 local keys = {
   -- Top Pickers & Explorer
   { "<leader><space>", function() Snacks.picker.smart() end, desc = "Smart Find Files" },
@@ -628,14 +655,25 @@ local keys = {
   -- search and replace in the files: of the type of this one, to begin with
   { "<leader>sr", function()
       local ext = vim.bo.buftype == "" and vim.fn.expand("%:e")
+      local prefills = { filesFilter = ext and ext ~= "" and "*." .. ext or nil }
+      -- the selection as the text to search for, as grug-far would give it
+      local lines = selected_lines()
+      if lines then
+        prefills.search = table.concat(lines, "\n")
+        prefills.flags = "--fixed-strings" .. (#lines > 1 and " --multiline" or "")
+      end
       require("grug-far").open({
         transient = true,
-        prefills = { filesFilter = ext and ext ~= "" and "*." .. ext or nil },
+        visualSelectionUsage = "ignore",
+        prefills = prefills,
       })
     end, desc = "Search and Replace", mode = { "n", "x" } },
   { "<leader>sB", function() Snacks.picker.grep_buffers() end, desc = "Grep Open Buffers" },
   { "<leader>sg", function() Snacks.picker.grep() end, desc = "Grep" },
-  { "<leader>sw", function() Snacks.picker.grep_word() end, desc = "Visual selection or word", mode = { "n", "x" } },
+  { "<leader>sw", function()
+      local lines = selected_lines()
+      Snacks.picker.grep_word(lines and { search = table.concat(lines, "\n") } or nil)
+    end, desc = "Visual selection or word", mode = { "n", "x" } },
   -- search
   { '<leader>s"', function() Snacks.picker.registers() end, desc = "Registers" },
   { '<leader>s/', function() Snacks.picker.search_history() end, desc = "Search History" },
@@ -767,20 +805,20 @@ local keys = {
   { "]B", "<cmd>BufferLineMoveNext<cr>", desc = "Move buffer next" },
 
   { "<localleader>s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },
-  { "<localleader>S", mode = { "n", "o", "x" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
+  { "<localleader>S", mode = { "n", "o", "x" }, flash_select(function() require("flash").treesitter() end), desc = "Flash Treesitter" },
   { "r", mode = "o", function() require("flash").remote() end, desc = "Remote Flash" },
-  { "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
+  { "R", mode = { "o", "x" }, flash_select(function() require("flash").treesitter_search() end), desc = "Treesitter Search" },
   { "<c-s>", mode = { "c" }, function() require("flash").toggle() end, desc = "Toggle Flash Search" },
   -- Simulate nvim-treesitter incremental selection
   { "<c-space>", mode = { "n", "o", "x" },
-  function()
+  flash_select(function()
     require("flash").treesitter({
       actions = {
         ["<c-space>"] = "next",
         ["<BS>"] = "prev"
       }
     })
-  end, desc = "Treesitter Incremental Selection" },
+  end), desc = "Treesitter Incremental Selection" },
 }
 
 for i = 1, 9 do
