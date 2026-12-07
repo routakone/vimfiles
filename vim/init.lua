@@ -35,6 +35,28 @@ vim.cmd.source(vimrc)
 if not vim.o.loadplugins then
   return
 end
+-- A pull that adds a plugin leaves its directory empty until install.sh has
+-- fetched it, and the setup below would fail at the first such one.
+do
+  local config = vim.uv.fs_realpath(vim.fn.stdpath("config")) or vim.fn.stdpath("config")
+  local missing = {}
+  for name, kind in vim.fs.dir(config .. "/pack/light/opt") do
+    local dir = kind == "directory" and vim.uv.fs_scandir(config .. "/pack/light/opt/" .. name)
+    if dir and not vim.uv.fs_scandir_next(dir) then
+      table.insert(missing, name)
+    end
+  end
+  if #missing > 0 then
+    vim.api.nvim_echo({ {
+      ("Plugins not fetched: %s. Run ./install.sh and ./init.sh in %s"):format(
+        table.concat(missing, ", "),
+        vim.fs.dirname(config)
+      ),
+      "WarningMsg",
+    } }, true, {})
+    return
+  end
+end
 --vim.opt.shortmess:append({ W = true, I = true, c = true, C = true })
 vim.opt.showmode = false -- we have a statusline
 vim.opt.fillchars = {

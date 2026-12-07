@@ -14,6 +14,17 @@ It becomes the submodule `vim/pack/light/opt/<name>`. Load it with `packadd!` in
 It asks first, and stages the removal. `--force` removes a plugin that has
 changes or files of its own.
 
+# After a pull
+```
+./install.sh
+./init.sh
+```
+
+`install.sh` fetches the plugins that the pull added or updated. `init.sh` builds
+what they need: the library of blink.cmp, the parsers of treesitter and the help
+tags. `BATCH=1` makes it ask nothing. Until `install.sh` has run, nvim starts
+without the setup of the plugins and says which ones are not fetched.
+
 # After a pull that removed plugins
 ```
 ./cleanup.sh
