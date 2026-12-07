@@ -195,6 +195,11 @@ require('snacks').setup({
       "Pictures",
       "Videos",
     },
+    sources = {
+      -- <leader>fp lists what is in these, also what was never opened. Its
+      -- own two are the last ones.
+      projects = { dev = { "~/repo", "~/dev", "~/projects" } },
+    },
   },
   image = {},
   -- otherwise the previous plugins kill the performance. even profiler does not
