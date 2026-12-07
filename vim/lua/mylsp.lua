@@ -58,6 +58,10 @@ do
       -- avoid flickering signcolumn when lsp is on
       buf_win_options(args.buf, 'signcolumn', { signcolumn = 'yes' })
 
+      -- In C ]] and [[ go from a function to the next one. <a-n> and <a-p>
+      -- are for the references there too.
+      local sections = vim.tbl_contains({ 'c', 'cpp' }, vim.bo[args.buf].filetype)
+
       local keys = {
         { "<leader>cl", function() Snacks.picker.lsp_config() end, desc = "Lsp Info" },
         -- Only where the server can answer: elsewhere gd, gD and gI stay those
@@ -87,15 +91,15 @@ do
           end, desc = "Toggle Codelens", mode = { "n" }, has = "codeLens" },
         -- <leader>cR, the rename of a file, is in init.lua: it needs no server
         { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
-        { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next Reference" },
-        { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Prev Reference" },
+        { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next Reference", skip = sections },
+        { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Prev Reference", skip = sections },
         { "<a-n>", function() Snacks.words.jump(vim.v.count1, true) end, has = "documentHighlight", desc = "Next Reference" },
         { "<a-p>", function() Snacks.words.jump(-vim.v.count1, true) end, has = "documentHighlight", desc = "Prev Reference" },
       }
 
       for _, value in ipairs(keys) do
         local mode = value.mode or 'n'
-        if not value.has or supports(client, value.has) then
+        if not value.skip and (not value.has or supports(client, value.has)) then
           vim.keymap.set(mode, value[1], value[2], { buffer = args.buf, silent = true, desc = value.desc, nowait = value.nowait })
         end
       end
