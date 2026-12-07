@@ -232,7 +232,8 @@ require('conform').setup({
   -- formatter of their own here. Without this it is never asked.
   default_format_opts = { lsp_format = 'first' },
   formatters_by_ft = {
-    go = { 'gofmt', lsp_format = 'never' },
+    -- goimports formats as gofmt does, and sees to the imports
+    go = { 'goimports', 'gofmt', stop_after_first = true, lsp_format = 'never' },
     javascript = { 'xo', lsp_format = 'never' },
     json = { 'jq' },
     -- pylsp formats only with a plugin for it
