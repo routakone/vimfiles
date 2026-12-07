@@ -245,7 +245,6 @@ require('bufferline').setup({
       .. (diag.warning and icons.Warn .. diag.warning or "")
       return vim.trim(ret)
     end,
-    --highlights = require("catppuccin.special.bufferline").get_theme(),
     offsets = {
       {
         filetype = "snacks_layout_box",

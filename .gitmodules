@@ -61,9 +61,6 @@
 [submodule "vim/pack/light/opt/nvim-solarized-lua"]
 	path = vim/pack/light/opt/nvim-solarized-lua
 	url = https://github.com/ishan9299/nvim-solarized-lua
-[submodule "vim/pack/light/opt/tokyonight"]
-	path = vim/pack/light/opt/tokyonight
-	url = https://github.com/folke/tokyonight.nvim.git
 [submodule "vim/pack/light/opt/grug-far"]
 	path = vim/pack/light/opt/grug-far
 	url = https://github.com/MagicDuck/grug-far.nvim.git
@@ -76,9 +73,6 @@
 [submodule "vim/pack/light/opt/gitsigns"]
 	path = vim/pack/light/opt/gitsigns
 	url = https://github.com/lewis6991/gitsigns.nvim.git
-[submodule "vim/pack/light/opt/catppuccin"]
-	path = vim/pack/light/opt/catppuccin
-	url = https://github.com/catppuccin/nvim.git
 [submodule "vim/pack/light/opt/mini.icons"]
 	path = vim/pack/light/opt/mini.icons
 	url = https://github.com/nvim-mini/mini.icons.git

@@ -82,13 +82,10 @@ if &loadplugins
     packadd! CopilotChat
     packadd! nvim-treesitter
     packadd! nvim-solarized-lua
-    " hurts eyes
-    packadd! tokyonight
     packadd! grug-far
     packadd! lualine
     packadd! trouble
     packadd! gitsigns
-    packadd! catppuccin
     packadd! mini.icons
     packadd! bufferline
     packadd! friendly-snippets
@@ -418,9 +415,6 @@ if &loadplugins && ($TERM =~# "alacritty\\|tmux\\|xterm\\|kitty" || has('gui_run
   if !has('nvim')
     colorscheme mysolarized8
   else
-    "colorscheme tokyonight
-    "colorscheme catppuccin-macchiato
-
     augroup mycolors
       au!
       autocmd ColorScheme * call s:my_highlights()
