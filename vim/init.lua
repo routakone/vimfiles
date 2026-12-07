@@ -503,6 +503,9 @@ require('blink.cmp').setup({
   }
 })
 
+-- the sidebar of <leader>ds, made when it is first asked for
+local dap_scopes
+
 local keys = {
   -- Top Pickers & Explorer
   { "<leader><space>", function() Snacks.picker.smart() end, desc = "Smart Find Files" },
@@ -600,6 +603,17 @@ local keys = {
   { "<leader>dr", function() require("dap").repl.toggle() end, desc = "Toggle REPL" },
   { "<leader>dt", function() require("dap").terminate() end, desc = "Terminate" },
   { "<leader>dw", function() require("dap.ui.widgets").hover() end, desc = "Widgets" },
+  -- the views of nvim-dap itself: the variables beside the code, and the stack
+  { "<leader>ds", function()
+      local widgets = require("dap.ui.widgets")
+      dap_scopes = dap_scopes or widgets.sidebar(widgets.scopes)
+      dap_scopes.toggle()
+    end, desc = "Scopes" },
+  { "<leader>df", function()
+      local widgets = require("dap.ui.widgets")
+      widgets.centered_float(widgets.frames)
+    end, desc = "Frames" },
+  { "<leader>dT", function() require("dap-go").debug_test() end, desc = "Debug Nearest Test (Go)" },
 
   {
     "<leader>xx",
