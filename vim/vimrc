@@ -499,7 +499,9 @@ let s:indent_guide = s:use_unicode ? "\u2502" : '|'
 " Not in prose, and not in a diff: there the first column is not of the indent
 let s:no_indent_guides = ['man', 'help', 'markdown', 'tex', 'text', 'diff', 'git', 'gitcommit']
 function! s:IndentGuides() abort
-  let l:on = &expandtab && empty(&buftype) && index(s:no_indent_guides, &filetype) < 0
+  " the real type of a big file is its syntax, see s:BigFile()
+  let l:type = &filetype ==# 'bigfile' ? &syntax : &filetype
+  let l:on = &expandtab && empty(&buftype) && index(s:no_indent_guides, l:type) < 0
   " without a local value the window has the global one
   let l:listchars = ''
   if get(b:, 'indent_guides', l:on)
@@ -544,8 +546,6 @@ augroup myfiletypes
   autocmd FileType gitcommit setlocal spell
   " showbreak=NONE: an empty local value would mean the global one
   autocmd FileType markdown setlocal showbreak=NONE relativenumber nonumber breakindent linebreak
-  " diary is recognized as bigfile with snacks bigfile enabled
-  autocmd FileType bigfile setlocal showbreak=NONE relativenumber nonumber breakindent linebreak
   " shiftwidt so that folds work
   autocmd FileType man setlocal iskeyword+=(,) shiftwidth=2 showbreak=NONE virtualedit=all nocursorline foldlevel=1
 
@@ -576,8 +576,25 @@ augroup END
 
 " Only prose is wrapped at 'textwidth' as it is written: code would be cut in
 " the middle of a string. Its comments are still wrapped, that is the c of
-" 'formatoptions'. bigfile is what the diary is taken for.
-let s:prose = ['asciidoc', 'bigfile', 'gitcommit', 'mail', 'markdown', 'plaintex', 'rst', 'tex', 'text', 'typst']
+" 'formatoptions'.
+let s:prose = ['asciidoc', 'gitcommit', 'mail', 'markdown', 'plaintex', 'rst', 'tex', 'text', 'typst']
+
+" snacks gives a big file the type bigfile, so that nothing reads the whole of
+" it, and then its real type as its syntax. The diary is such a file, of
+" markdown. A big file gets here what its real type has that is cheap.
+function! s:BigFile(type) abort
+  if index(s:prose, a:type) >= 0
+    setlocal formatoptions+=t
+  endif
+  if a:type ==# 'markdown'
+    " The filetype plugin of Vim: how the lists and the quotes are wrapped, ]]
+    " and [[ for the headings by a search. Not the one of nvim, of treesitter.
+    runtime! ftplugin/markdown.vim
+    " as the FileType of markdown above
+    setlocal showbreak=NONE relativenumber nonumber breakindent linebreak
+    call s:IndentGuides()
+  endif
+endfunction
 
 " override settings forced in filetypes:
 augroup lateoptions
@@ -586,6 +603,7 @@ augroup lateoptions
   " Many filetype plugins take the t out, these are for the rest of them. A
   " buffer without a type is left as it is.
   autocmd FileType * if index(s:prose, get(split(&filetype, '\.'), 0, '')) < 0 | setlocal formatoptions-=t | endif
+  autocmd Syntax * if &filetype ==# 'bigfile' | call s:BigFile(expand('<amatch>')) | endif
 augroup END
 " }}}
 
