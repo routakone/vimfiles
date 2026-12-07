@@ -54,7 +54,13 @@ do
 
       local keys = {
         { "<leader>cl", function() Snacks.picker.lsp_config() end, desc = "Lsp Info" },
-        -- gd, grr, gI, gy and gD are those of the picker, see init.lua
+        -- Only where the server can answer: elsewhere gd, gD and gI stay those
+        -- of nvim, as ]] and [[ below.
+        { "gd", function() Snacks.picker.lsp_definitions() end, desc = "Goto Definition", has = "definition" },
+        { "gD", function() Snacks.picker.lsp_declarations() end, desc = "Goto Declaration", has = "declaration" },
+        { "grr", function() Snacks.picker.lsp_references() end, nowait = true, desc = "References", has = "references" },
+        { "gI", function() Snacks.picker.lsp_implementations() end, desc = "Goto Implementation", has = "implementation" },
+        { "gy", function() Snacks.picker.lsp_type_definitions() end, desc = "Goto T[y]pe Definition", has = "typeDefinition" },
         { "gK", function() return vim.lsp.buf.signature_help() end, desc = "Signature Help", has = "signatureHelp" },
         { "<c-k>", function() return vim.lsp.buf.signature_help() end, mode = "i", desc = "Signature Help", has = "signatureHelp" },
         { "<leader>ca", vim.lsp.buf.code_action, desc = "Code Action", mode = { "n", "x" }, has = "codeAction" },
@@ -80,7 +86,7 @@ do
       for _, value in ipairs(keys) do
         local mode = value.mode or 'n'
         if not value.has or supports(client, value.has) then
-          vim.keymap.set(mode, value[1], value[2], { buffer = args.buf, silent = true, desc = value.desc })
+          vim.keymap.set(mode, value[1], value[2], { buffer = args.buf, silent = true, desc = value.desc, nowait = value.nowait })
         end
       end
     end,
