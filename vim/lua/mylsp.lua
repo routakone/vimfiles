@@ -75,7 +75,7 @@ do
               vim.lsp.codelens.refresh()
             end
           end, desc = "Toggle Codelens", mode = { "n" }, has = "codeLens" },
-        { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File", mode ={"n"}, has = { "workspace/didRenameFiles", "workspace/willRenameFiles" } },
+        -- <leader>cR, the rename of a file, is in init.lua: it needs no server
         { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
         { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next Reference" },
         { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Prev Reference" },
