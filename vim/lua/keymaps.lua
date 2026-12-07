@@ -187,6 +187,12 @@ map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
 map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close Tab" })
 map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
 
--- lua
--- map({"n", "x"}, "<localleader>r", function() Snacks.debug.run() end, { desc = "Run Lua", ft = "lua" })
-map({"n", "x"}, "<localleader>r", function() Snacks.debug.run() end, { desc = "Run Lua" })
+-- lua: runs the buffer or the selection. Only in a buffer of lua, the text of
+-- any other one is not a program for it.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("my_run_lua", { clear = true }),
+  pattern = "lua",
+  callback = function(event)
+    map({"n", "x"}, "<localleader>r", function() Snacks.debug.run() end, { buffer = event.buf, desc = "Run Lua" })
+  end,
+})
