@@ -145,6 +145,7 @@ require('which-key').setup({
     {
       mode = { "n", "x" },
       { "<leader><tab>", group = "tabs" },
+      { "<leader>a", group = "ai" },
       { "<leader>c", group = "code" },
       { "<leader>d", group = "debug" },
       { "<leader>dp", group = "profiler" },
@@ -633,6 +634,18 @@ local keys = {
   },
 
   { "<leader>gg", neogit.open, desc = "Open Neogit UI" },
+
+  -- CopilotChat; in the visual mode with the selection
+  { "<leader>aa", "<Cmd>CopilotChatToggle<CR>", desc = "Toggle Chat", mode = { "n", "x" } },
+  { "<leader>ap", "<Cmd>CopilotChatPrompts<CR>", desc = "Prompt Actions", mode = { "n", "x" } },
+  { "<leader>aq", function()
+      vim.ui.input({ prompt = "Quick Chat: " }, function(input)
+        if input and input ~= "" then
+          require("CopilotChat").ask(input)
+        end
+      end)
+    end, desc = "Quick Chat", mode = { "n", "x" } },
+  { "<leader>ax", "<Cmd>CopilotChatReset<CR>", desc = "Clear Chat" },
 
   { "<leader>$", "<Cmd>BufferLineGoToBuffer -1<CR>", desc = "Last Buffer" },
   { "<leader>bp", "<Cmd>BufferLineTogglePin<CR>", desc = "Toggle Pin" },
