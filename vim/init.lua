@@ -202,6 +202,64 @@ do
     dap.configurations[filetype] = gdb
   end
 end
+
+-- debugpy for python. It is a module: of the project when its python has it,
+-- else of the system, which then runs the program with the python of the
+-- project all the same.
+do
+  local dap = require("dap")
+  -- The python of the project: that of the environment nvim was started in,
+  -- or of the one in the directory.
+  local function python()
+    local cwd = vim.fn.getcwd()
+    local paths = { cwd .. "/.venv/bin/python", cwd .. "/venv/bin/python" }
+    if vim.env.VIRTUAL_ENV then
+      table.insert(paths, 1, vim.env.VIRTUAL_ENV .. "/bin/python")
+    end
+    for _, path in ipairs(paths) do
+      if vim.fn.executable(path) == 1 then
+        return path
+      end
+    end
+    return "python3"
+  end
+  -- the first python that has the module
+  local function debugpy()
+    for _, command in ipairs({ python(), "python3", "/usr/bin/python3" }) do
+      if vim.fn.executable(command) == 1 and vim.system({ command, "-c", "import debugpy" }):wait().code == 0 then
+        return command
+      end
+    end
+  end
+  dap.adapters.python = function(callback)
+    callback({ type = "executable", command = debugpy() or "python3", args = { "-m", "debugpy.adapter" } })
+  end
+  local launch = {
+    name = "Launch the file",
+    type = "python",
+    request = "launch",
+    program = "${file}",
+    cwd = "${workspaceFolder}",
+    pythonPath = function()
+      if not debugpy() then
+        vim.notify("No python has debugpy: the package python-debugpy, or pip install debugpy", vim.log.levels.ERROR)
+        -- no run: the adapter would not start
+        return dap.ABORT
+      end
+      return python()
+    end,
+  }
+  dap.configurations.python = {
+    launch,
+    vim.tbl_extend("force", launch, {
+      name = "Launch the file with arguments",
+      args = function()
+        -- pythonPath stops the run when there is no debugpy: nothing to ask
+        return debugpy() and vim.split(vim.fn.input("Arguments: "), " ", { trimempty = true }) or {}
+      end,
+    }),
+  }
+end
 for name, sign in pairs(icons.dap) do
   sign = type(sign) == "table" and sign or { sign }
   vim.fn.sign_define("Dap" .. name, {
