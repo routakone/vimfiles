@@ -282,10 +282,18 @@ endfun
 " loaded, also when 'background' changes, so they are set after each load.
 fun! s:my_highlights() abort
   hi def link BlinkCmpLabelMatch Special
-  " the colors are those of the dark solarized
-  if get(g:, 'colors_name', '') ==# 'solarized' && &background ==# 'dark'
-    hi SignColumn ctermfg=11 guifg=#657b83 guibg=#073642
-    hi LspInlayHint guifg=#657b83 guibg=#073642
+  if get(g:, 'colors_name', '') ==# 'solarized'
+    " The scheme does not know these groups, which leaves them in the colors
+    " of nvim. As solarized8 has them in Vim.
+    hi! link CurSearch Search
+    hi Added guifg=#859900 ctermfg=106
+    hi Changed guifg=#b58900 ctermfg=136
+    hi Removed guifg=#dc322f ctermfg=160
+    " the colors are those of the dark solarized
+    if &background ==# 'dark'
+      hi SignColumn ctermfg=11 guifg=#657b83 guibg=#073642
+      hi LspInlayHint guifg=#657b83 guibg=#073642
+    endif
   endif
 endfun
 
