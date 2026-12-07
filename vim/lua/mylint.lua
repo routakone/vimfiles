@@ -235,6 +235,7 @@ require('conform').setup({
     go = { 'gofmt', lsp_format = 'never' },
     javascript = { 'xo', lsp_format = 'never' },
     rust = { 'rustfmt', lsp_format = 'never' },
+    terraform = { 'terraform_fmt', lsp_format = 'never' },
     typescript = { 'eslint', lsp_format = 'never' },
     -- every file type, after its own formatters
     ['*'] = { 'trim_newlines', 'trim_whitespace' },
