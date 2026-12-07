@@ -551,6 +551,9 @@ require('blink.cmp').setup({
     list = { selection = { preselect = false, auto_insert = true } },
   },
 
+  -- The arguments of a function as they are written. <c-k> hides and shows it.
+  signature = { enabled = true },
+
   cmdline = {
     enabled = true,
     keymap = {
