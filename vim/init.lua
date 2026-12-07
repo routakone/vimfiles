@@ -144,6 +144,8 @@ require('snacks').setup({
   animate = {},
   -- scroll = {},
   explorer = {},
+  -- The shell of the user in the terminal. 'shell' is sh, for :! and system().
+  terminal = { shell = vim.env.SHELL },
   -- does not flicker unlike nvim-notify
   -- notifier = { },
   picker = {
