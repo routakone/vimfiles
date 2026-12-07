@@ -646,42 +646,84 @@ cnoremap <c-a> <c-b>
 "cnoremap <left> <c-f>
 " }}}
 
-" Runs a:cmd with the variables of a:env in its environment, and takes them
-" away again: left in the environment of vim they would be inherited by
-" everything it starts later, like a language server or a terminal.
-function! s:system_with_env(cmd, env) abort
-  let l:saved = {}
-  for l:name in keys(a:env)
-    let l:saved[l:name] = getenv(l:name)
-    call setenv(l:name, a:env[l:name])
-  endfor
-  try
-    return system(a:cmd)
-  finally
-    for l:name in keys(l:saved)
-      call setenv(l:name, l:saved[l:name])
-    endfor
-  endtry
-endfunction
-
-" The token for Azure DevOps: the one given in the environment, or one from az,
-" which is asked for a new one a minute before the old one expires.
-function! s:az_token() abort
-  if !empty($ACCESS_TOKEN)
-    return $ACCESS_TOKEN
-  endif
-  " is valid for 5 min at min
-  if !exists('g:az_token_data') || localtime() + 60 >= g:az_token_data.expiry
-    let l:raw = system("az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798")
-    if v:shell_error != 0
-      throw 'az: no access token: ' . trim(l:raw)
+" Runs a:cmd in the background, with the variables of a:env added to its
+" environment, and calls a:callback with its exit status and with what it
+" wrote. The environment of vim stays as it is: what is set there is inherited
+" by everything it starts later, like a language server or a terminal.
+function! s:run_async(cmd, env, callback) abort
+  " left: what is still to come before the output is whole
+  let l:state = {'out': [], 'status': 0, 'callback': a:callback}
+  let l:argv = ['sh', '-c', a:cmd . ' 2>&1']
+  if has('nvim')
+    let l:state.left = 1
+    let l:opts = {
+          \ 'stdin': 'null',
+          \ 'stdout_buffered': v:true,
+          \ 'on_stdout': {id, data, event -> add(l:state.out, join(data, "\n"))},
+          \ 'on_exit': {id, status, event -> s:job_done(l:state, status)},
+          \ }
+    if !empty(a:env)
+      let l:opts.env = a:env
     endif
-    let l:json = json_decode(l:raw)
-    let g:az_token_data = {'expiry': str2nr(l:json.expires_on), 'token': l:json.accessToken}
+    call jobstart(l:argv, l:opts)
+  else
+    " the exit and the end of the output come in either order
+    let l:state.left = 2
+    call job_start(l:argv, {
+          \ 'env': a:env,
+          \ 'in_io': 'null',
+          \ 'out_mode': 'raw',
+          \ 'out_cb': {channel, text -> add(l:state.out, text)},
+          \ 'close_cb': {channel -> s:job_done(l:state, v:null)},
+          \ 'exit_cb': {handle, status -> s:job_done(l:state, status)},
+          \ })
   endif
-  return g:az_token_data.token
 endfunction
 
+function! s:job_done(state, status) abort
+  if a:status isnot v:null
+    let a:state.status = a:status
+  endif
+  let a:state.left -= 1
+  if a:state.left == 0
+    call a:state.callback(a:state.status, join(a:state.out, ''))
+  endif
+endfunction
+
+" Gives a:callback the token for Azure DevOps: the one given in the
+" environment, or one from az, which is asked for a new one a minute before the
+" old one expires.
+function! s:with_az_token(callback) abort
+  if !empty($ACCESS_TOKEN)
+    call a:callback($ACCESS_TOKEN)
+  " is valid for 5 min at min
+  elseif exists('g:az_token_data') && localtime() + 60 < g:az_token_data.expiry
+    call a:callback(g:az_token_data.token)
+  else
+    call s:run_async('az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798',
+          \ {}, function('s:az_token_done', [a:callback]))
+  endif
+endfunction
+
+function! s:az_token_done(callback, status, output) abort
+  try
+    if a:status != 0
+      throw trim(a:output)
+    endif
+    let l:json = json_decode(a:output)
+    let g:az_token_data = {'expiry': str2nr(l:json.expires_on), 'token': l:json.accessToken}
+  catch
+    echohl ErrorMsg | echom 'az: no access token: ' . v:exception | echohl None
+    return
+  endtry
+  call a:callback(g:az_token_data.token)
+endfunction
+
+" The quickfix list of the lint has this title: a list of something else is
+" left alone.
+let s:azure_lint_title = 'LintAzure'
+
+" In the background: the check asks a server, and a save is not to wait for it.
 function! s:AzurePipelinesLint()
     let l:lines = getline(1, 20)
     let l:id = ""
@@ -721,26 +763,41 @@ function! s:AzurePipelinesLint()
     let l:env = {}
     if !empty(l:proj) | let l:env.AZD_PROJECT = l:proj | endif
     if !empty(l:ref) | let l:env.AZD_REFNAME = l:ref | endif
-    try
-      let l:env.ACCESS_TOKEN = s:az_token()
-    catch /^az: /
-      echohl ErrorMsg | echom v:exception | echohl None
-      return
-    endtry
 
-    let l:output = s:system_with_env(l:cmd, l:env)
+    " Only the check of the last save tells its result
+    let b:azure_lint_run = get(b:, 'azure_lint_run', 0) + 1
+    call s:with_az_token(function('s:azure_lint_check', [bufnr('%'), b:azure_lint_run, l:cmd, l:env]))
+endfunction
 
-    if v:shell_error != 0
-      " Attempt to find line number for Quickfix
-      let l:lnum = matchstr(l:output, 'line: \zs\d\+')
-      let l:lnum = empty(l:lnum) ? 1 : l:lnum
+function! s:azure_lint_check(buf, run, cmd, env, token) abort
+  call s:run_async(a:cmd, extend({'ACCESS_TOKEN': a:token}, a:env),
+        \ function('s:azure_lint_done', [a:buf, a:run]))
+endfunction
 
-      call setqflist([{'bufnr': bufnr('%'), 'lnum': l:lnum, 'text': l:output}])
-      botright cwindow 5
-    else
+function! s:azure_lint_done(buf, run, status, output) abort
+  if !bufexists(a:buf) || getbufvar(a:buf, 'azure_lint_run') != a:run
+    return
+  endif
+  let l:mine = getqflist({'title': 1}).title ==# s:azure_lint_title
+  if a:status != 0
+    " Attempt to find line number for Quickfix
+    let l:lnum = matchstr(a:output, 'line: \zs\d\+')
+    let l:lnum = empty(l:lnum) ? 1 : l:lnum
+
+    call setqflist([], l:mine ? 'r' : ' ', {
+          \ 'title': s:azure_lint_title,
+          \ 'items': [{'bufnr': a:buf, 'lnum': l:lnum, 'text': a:output}],
+          \ })
+    " The window is opened under whatever is being done by now: stay there
+    let l:win = win_getid()
+    botright cwindow 5
+    call win_gotoid(l:win)
+  else
+    if l:mine
       cclose
-      echo "✅ Valid"
     endif
+    echo "✅ Valid"
+  endif
 endfunction
 command! LintAzure call s:AzurePipelinesLint()
 augroup AzureDevOpsLint
