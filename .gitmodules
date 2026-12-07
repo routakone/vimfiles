@@ -91,9 +91,6 @@
 [submodule "vim/pack/light/opt/flash"]
 	path = vim/pack/light/opt/flash
 	url = https://github.com/folke/flash.nvim.git
-[submodule "vim/pack/light/opt/lsp-progress"]
-	path = vim/pack/light/opt/lsp-progress
-	url = https://github.com/linrongbin16/lsp-progress.nvim.git
 [submodule "vim/pack/light/opt/Colorizer"]
 	path = vim/pack/light/opt/Colorizer
 	url = https://github.com/chrisbra/Colorizer.git

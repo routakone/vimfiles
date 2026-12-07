@@ -66,12 +66,55 @@ vim.diagnostic.config({
   },
 })
 
-require('lsp-progress').setup({
-  client_format = function(_, spinner, series_messages)
-    if #series_messages > 0 then
-      return spinner
-    else
-      return nil
+-- For the statusline: a spinner while a language server works on something.
+-- A work begins and ends with an LspProgress event that has its token.
+local lsp_work = {
+  frames = { "⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷" },
+  frame = 1,
+  -- of each client, the tokens of the works it has begun
+  tokens = {},
+  timer = assert(vim.uv.new_timer()),
+}
+
+function lsp_work.busy()
+  for id, tokens in pairs(lsp_work.tokens) do
+    local client = vim.lsp.get_client_by_id(id)
+    if not client or client:is_stopped() then
+      -- it went away without ending its works
+      lsp_work.tokens[id] = nil
+    elseif next(tokens) then
+      return true
+    end
+  end
+  return false
+end
+
+function lsp_work.status()
+  return " LSP" .. (lsp_work.busy() and " " .. lsp_work.frames[lsp_work.frame] or "")
+end
+
+vim.api.nvim_create_autocmd("LspProgress", {
+  group = vim.api.nvim_create_augroup("my_lsp_work", { clear = true }),
+  callback = function(ev)
+    local params = ev.data.params
+    local kind = type(params.value) == "table" and params.value.kind
+    local tokens = lsp_work.tokens[ev.data.client_id] or {}
+    lsp_work.tokens[ev.data.client_id] = tokens
+    if kind == "begin" then
+      tokens[params.token] = true
+    elseif kind == "end" then
+      tokens[params.token] = nil
+    end
+    if lsp_work.busy() and not lsp_work.timer:is_active() then
+      -- lualine redraws once a second by itself: turn the spinner faster, and
+      -- for the last time when the work is done
+      lsp_work.timer:start(0, 200, vim.schedule_wrap(function()
+        if not lsp_work.busy() then
+          lsp_work.timer:stop()
+        end
+        lsp_work.frame = lsp_work.frame % #lsp_work.frames + 1
+        require("lualine").refresh()
+      end))
     end
   end,
 })
@@ -313,7 +356,7 @@ local lualine_opts = {
         path = 1,
       },
       {
-        require('lsp-progress').progress,
+        lsp_work.status,
         cond = function() return type(next(vim.lsp.get_clients())) ~= "nil" end
       }
     },
@@ -386,15 +429,6 @@ my_highlights()
 vim.api.nvim_create_autocmd("ColorScheme", {
   group = vim.api.nvim_create_augroup("my_highlights", { clear = true }),
   callback = my_highlights,
-})
-
-
--- listen lsp-progress event and refresh lualine
-vim.api.nvim_create_augroup("lualine_augroup", { clear = true })
-vim.api.nvim_create_autocmd("User", {
-  group = "lualine_augroup",
-  pattern = "LspProgressStatusUpdated",
-  callback = require("lualine").refresh,
 })
 
 require("grug-far").setup({
