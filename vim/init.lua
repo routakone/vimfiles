@@ -1,7 +1,5 @@
 vim.g.snacks_animate = true
 
--- todo install conform
-
 -- icons used by the diagnostics and the plugins
 -- stylua: ignore
 local icons = {
@@ -569,6 +567,8 @@ local keys = {
   { "<leader>S",  function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
   { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete Buffer" },
   { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File" },
+  -- with the formatters of mylint.lua
+  { "<leader>cf", function() require("conform").format({ async = true }) end, desc = "Format", mode = { "n", "x" } },
   -- in the terminal too, to hide it with the key that opened it
   { "<c-/>",      function() Snacks.terminal() end, desc = "Toggle Terminal", mode = { "n", "t" } },
   { "<c-_>",      function() Snacks.terminal() end, desc = "which_key_ignore", mode = { "n", "t" } },
@@ -671,5 +671,6 @@ for _, value in ipairs(keys) do
 end
 
 require 'mylsp'
+require 'mylint'
 require 'keymaps'
 require 'autocmds'

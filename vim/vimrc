@@ -60,7 +60,6 @@ let s:use_unicode = !has('win32') && (&termencoding ==# 'utf-8' || &encoding ==#
 """ Choose packages """
 if &loadplugins
   packadd! Colorizer
-  packadd! ale
   packadd! vim-eunuch
   packadd! vim-fugitive
   packadd! vim-repeat
@@ -72,6 +71,8 @@ if &loadplugins
 
   if has('nvim')
     packadd! nvim-lspconfig
+    packadd! nvim-lint
+    packadd! conform
     packadd! plenary
     packadd! nvim-dap
     packadd! nvim-dap-go
@@ -752,61 +753,6 @@ augroup END
 " {{{ Plugins
 fun! s:external_plugins()
   let g:jsonnet_fmt_on_save = 0
-
-  "LINTING: statusline, lsp, ale
-
-  let g:ale_lint_on_text_changed = 0
-  let g:ale_lint_on_insert_leave = 0
-  let g:ale_lint_on_enter = 0
-  let g:ale_lint_on_save = 1
-  let g:ale_lint_on_filetype_changed = 0
-
-  let g:ale_fix_on_save = 0
-  if has('nvim')
-    " The language servers are those of mylsp.lua. ALE does not see the ones
-    " set up with vim.lsp.config() and would start its own next to them.
-    let g:ale_disable_lsp = 1
-  endif
-
-  " TODO sh not giving diagnostics
-  " python not giving completions
-  let g:ale_linters = {
-	\ 'sh': ['shell', 'bashate'],
-	\ 'rust': [],
-	\ 'go': ['golangci-lint', 'gofmt', 'gopls', 'govet'],
-	\ 'python': [],
-	\ 'lua': [],
-	\ 'ruby': [],
-	\ 'perl': ['perlcritic', 'perl'],
-	\ 'cs': [],
-	\ 'javascript': ['xo'],
-	\ }
-  let g:ale_set_loclist = 0
-  " of golangci-lint 2, was --fast
-  let g:ale_go_golangci_lint_options = '--fast-only'
-
-  let g:ale_fixers = {
-        \   'javascript': [
-        \       'xo',
-        \   ],
-        \   'typescript': [
-        \       'eslint',
-        \   ],
-        \   'rust': [
-        \       'remove_trailing_lines',
-        \       'trim_whitespace',
-        \       'rustfmt',
-        \   ],
-        \   'go': [
-        \       'remove_trailing_lines',
-        \       'trim_whitespace',
-        \       'gofmt',
-        \   ],
-        \   '*': [
-        \       'remove_trailing_lines',
-        \       'trim_whitespace',
-        \   ],
-        \}
 
   augroup mylspconf
     au!

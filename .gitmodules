@@ -10,9 +10,6 @@
 [submodule "vim/pack/light/opt/vim-scriptease"]
 	path = vim/pack/light/opt/vim-scriptease
 	url = https://github.com/tpope/vim-scriptease.git
-[submodule "vim/pack/light/opt/ale"]
-	path = vim/pack/light/opt/ale
-	url = https://github.com/dense-analysis/ale.git
 [submodule "vim/pack/light/opt/vim-fugitive"]
 	path = vim/pack/light/opt/vim-fugitive
 	url = https://github.com/tpope/vim-fugitive.git
@@ -91,3 +88,9 @@
 [submodule "vim/pack/light/opt/blink.lib"]
 	path = vim/pack/light/opt/blink.lib
 	url = https://github.com/saghen/blink.lib.git
+[submodule "vim/pack/light/opt/conform"]
+	path = vim/pack/light/opt/conform
+	url = https://github.com/stevearc/conform.nvim.git
+[submodule "vim/pack/light/opt/nvim-lint"]
+	path = vim/pack/light/opt/nvim-lint
+	url = https://github.com/mfussenegger/nvim-lint.git
