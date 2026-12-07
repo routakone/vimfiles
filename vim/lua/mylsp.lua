@@ -182,6 +182,11 @@ do
         cmd = { 'omnisharp', '--languageserver', '--hostPID', tostring(vim.fn.getpid()) },
       },
       pylsp = { },
+      -- reads compile_commands.json for the flags of a project
+      clangd = {
+        -- and for a file that is not of one: the warnings a compiler is asked for
+        init_options = { fallbackFlags = { '-Wall' } },
+      },
       bashls = {},
       vimls = {},
       gopls = {

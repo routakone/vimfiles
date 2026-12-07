@@ -183,13 +183,17 @@ end
 lint.linters.cc = compiler('c', 'gnu11')
 lint.linters.cxx = compiler('c++', 'gnu++14')
 
+-- clangd says what the compiler and clang-tidy say, as the text is written and
+-- with the flags of the project: these are for where it is not installed.
+-- clang-tidy says something only where the project has its checks set.
+local clangd = vim.fn.executable('clangd') == 1
+
 -- Only these: nvim-lint has linters of its own for some file types, and where
 -- a language server gives the diagnostics, a linter would repeat them.
 lint.linters_by_ft = {
   asm = { 'gas' },
-  -- clang-tidy says something only where the project has its checks set
-  c = { 'cc', 'clangtidy' },
-  cpp = { 'cxx', 'clangtidy' },
+  c = clangd and {} or { 'cc', 'clangtidy' },
+  cpp = clangd and {} or { 'cxx', 'clangtidy' },
   go = { 'golangci_fast' },
   javascript = { 'xo' },
   nasm = { 'nasm' },
