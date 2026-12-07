@@ -34,9 +34,6 @@
 [submodule "vim/pack/light/opt/plenary"]
 	path = vim/pack/light/opt/plenary
 	url = https://github.com/nvim-lua/plenary.nvim.git
-[submodule "vim/pack/light/opt/Jenkinsfile-vim-syntax"]
-	path = vim/pack/light/opt/Jenkinsfile-vim-syntax
-	url = https://github.com/martinda/Jenkinsfile-vim-syntax.git
 [submodule "vim/pack/light/opt/vim-jsonnet"]
 	path = vim/pack/light/opt/vim-jsonnet
 	url = https://github.com/google/vim-jsonnet.git
