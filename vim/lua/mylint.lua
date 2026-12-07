@@ -224,11 +224,14 @@ vim.api.nvim_create_autocmd('BufWritePost', {
 -- <leader>cf formats, see init.lua. Nothing is formatted when a file is saved.
 local util = require('conform.util')
 require('conform').setup({
+  -- The language server formats, where it can, the file types that have no
+  -- formatter of their own here. Without this it is never asked.
+  default_format_opts = { lsp_format = 'first' },
   formatters_by_ft = {
-    go = { 'gofmt' },
-    javascript = { 'xo' },
-    rust = { 'rustfmt' },
-    typescript = { 'eslint' },
+    go = { 'gofmt', lsp_format = 'never' },
+    javascript = { 'xo', lsp_format = 'never' },
+    rust = { 'rustfmt', lsp_format = 'never' },
+    typescript = { 'eslint', lsp_format = 'never' },
     -- every file type, after its own formatters
     ['*'] = { 'trim_newlines', 'trim_whitespace' },
   },
