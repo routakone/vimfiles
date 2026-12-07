@@ -528,6 +528,14 @@ local keys = {
   { "<leader>gp", function() Snacks.picker.gh_pr() end, desc = "GitHub Pull Requests (open)" },
   { "<leader>gP", function() Snacks.picker.gh_pr({ state = "all" }) end, desc = "GitHub Pull Requests (all)" },
   -- Grep
+  -- search and replace in the files: of the type of this one, to begin with
+  { "<leader>sr", function()
+      local ext = vim.bo.buftype == "" and vim.fn.expand("%:e")
+      require("grug-far").open({
+        transient = true,
+        prefills = { filesFilter = ext and ext ~= "" and "*." .. ext or nil },
+      })
+    end, desc = "Search and Replace", mode = { "n", "x" } },
   { "<leader>sB", function() Snacks.picker.grep_buffers() end, desc = "Grep Open Buffers" },
   { "<leader>sg", function() Snacks.picker.grep() end, desc = "Grep" },
   { "<leader>sw", function() Snacks.picker.grep_word() end, desc = "Visual selection or word", mode = { "n", "x" } },
