@@ -225,9 +225,11 @@ require('which-key').setup({
       { "<leader>f", group = "file/find" },
       { "<leader>g", group = "git" },
       { "<leader>gh", group = "hunks" },
-      { "<leader>q", group = "quit/session" },
+      { "<leader>l", group = "line/location list" },
+      { "<leader>q", group = "quit" },
       { "<leader>s", group = "search" },
       { "<leader>u", group = "ui" },
+      { "<leader>v", group = "vimrc" },
       { "<leader>x", group = "diagnostics/quickfix" },
       { "[", group = "prev" },
       { "]", group = "next" },
@@ -251,6 +253,19 @@ require('which-key').setup({
       -- better descriptions
       { "gx", desc = "Open with system app" },
     },
+    -- the keys of the vimrc: there they have no descriptions
+    { "<leader>;", desc = "Semicolon to the End of the Line" },
+    { "<leader>cd", desc = "Directory of the File, for the Window" },
+    { "<leader>ll", desc = "Location List, at its Current Item" },
+    { "<leader>u-", desc = "Underline with -" },
+    { "<leader>u=", desc = "Underline with =" },
+    { "<leader>ve", desc = "Edit the Configuration" },
+    { "<leader>vi", desc = "Add a Modeline" },
+    { "<leader>vs", desc = "Reload the vimrc" },
+    { "<localleader>v", group = "vimchant" },
+    { "<localleader>vl", desc = "Language of the Spell Check" },
+    { "<localleader>vt", desc = "Spell Check of vimchant" },
+    { "Q", desc = "Close the Window, the Buffer with its Last One" },
   }
 })
 
