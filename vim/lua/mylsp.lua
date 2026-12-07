@@ -91,6 +91,8 @@ do
           end, desc = "Toggle Codelens", mode = { "n" }, has = "codeLens" },
         -- <leader>cR, the rename of a file, is in init.lua: it needs no server
         { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
+        -- a command of the configuration of clangd, of nvim-lspconfig
+        { "<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", desc = "Switch Source/Header", skip = client.name ~= "clangd" },
         { "]]", function() Snacks.words.jump(vim.v.count1) end, has = "documentHighlight", desc = "Next Reference", skip = sections },
         { "[[", function() Snacks.words.jump(-vim.v.count1) end, has = "documentHighlight", desc = "Prev Reference", skip = sections },
         { "<a-n>", function() Snacks.words.jump(vim.v.count1, true) end, has = "documentHighlight", desc = "Next Reference" },
