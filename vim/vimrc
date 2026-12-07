@@ -308,7 +308,14 @@ if !exists('*<sid>MyVimrcReload')
     execute 'source' fnameescape(s:vimrc)
     "call lightline#init()
     "call lightline#update()
-    filetype detect
+    " The options the vimrc set are those of the buffer too: its type sets its
+    " own again. Not by a detection in a big file: that finds its real type,
+    " with all that snacks keeps from it, see s:BigFile().
+    if &filetype ==# 'bigfile'
+      doautocmd FileType bigfile
+    else
+      filetype detect
+    endif
     let &l:foldlevel = l:foldlevel
     echom 'vimrc reloaded'
   endfun
