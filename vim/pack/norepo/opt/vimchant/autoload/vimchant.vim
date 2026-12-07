@@ -107,9 +107,18 @@ function! s:CheckSpelling() "{{{1
 	let content_string = tr(content_string,'_',' ')
 	let content_string = substitute(content_string,'\v\s[[:punct:]]*''(\k)',' \1','g')
 	let content_string = substitute(content_string,'\v(\k)''[[:punct:]]*\s','\1 ','g')
-	let spelling_errors = system(lang.s:spellcheck_prg,content_string)
-	if v:shell_error != 0
-		if spelling_errors =~ '\cCouldn''t create a dictionary for'
+	" Its error output goes to a file: system() would read it with the words.
+	" enchant warns of each of its backends that is not installed, and every
+	" word of the warnings would be marked as misspelled.
+	let errfile = tempname()
+	let spelling_errors = system(lang.s:spellcheck_prg.' 2> '.shellescape(errfile),content_string)
+	" not "shell_error": in Vim that is another name of v:shell_error
+	let exit_status = v:shell_error
+	let error_output = filereadable(errfile) ? join(readfile(errfile),"\n") : ''
+	call delete(errfile)
+	if exit_status != 0
+		" the latter is what enchant 2 says
+		if error_output =~ '\cCouldn''t create a dictionary for\|No dictionary available for'
 			call vimchant#SpellCheckSwitch('Off',1)
 			echohl WarningMsg
 			echo 'No dictionary available for language "'.substitute(lang,'\v\C^LANG\=(\S*)\s*$','\1','').
