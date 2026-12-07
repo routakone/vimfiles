@@ -420,6 +420,11 @@ require'mini.icons'.setup()
 MiniIcons.mock_nvim_web_devicons()
 
 require'gitsigns'.setup({
+  -- The lines of a file that gets the signs. With the 40000 it has by itself
+  -- the diary, of 240000, got none. The price is a stop after each change, when
+  -- the writing pauses: 65 ms with 250000 lines of 20 MB, 290 ms with a million
+  -- of 60 MB.
+  max_file_length = 1000000,
   signs = {
     delete = { text = "" },
     topdelete = { text = "" },
