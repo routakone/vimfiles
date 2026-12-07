@@ -129,6 +129,49 @@ require('flash').setup({
 })
 
 require('dap-go').setup()
+
+-- gdb is the adapter itself, from its version 14. <leader>dc asks which of
+-- these to run.
+do
+  local dap = require("dap")
+  dap.adapters.gdb = {
+    type = "executable",
+    command = "gdb",
+    args = { "--interpreter=dap", "--eval-command", "set print pretty on" },
+  }
+  local gdb = {
+    setmetatable({
+      name = "Launch",
+      type = "gdb",
+      request = "launch",
+      cwd = "${workspaceFolder}",
+    }, {
+      -- Called for the rest of the configuration. Fields that are functions
+      -- would ask in whatever order.
+      __call = function(config)
+        local program = vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+        local args = program ~= "" and vim.fn.input("Arguments: ") or ""
+        return vim.tbl_extend("force", config, {
+          -- nothing given: no run
+          program = program ~= "" and program or dap.ABORT,
+          args = vim.split(args, " ", { trimempty = true }),
+        })
+      end,
+    }),
+    {
+      name = "Attach to process",
+      type = "gdb",
+      request = "attach",
+      pid = function()
+        return require("dap.utils").pick_process()
+      end,
+      cwd = "${workspaceFolder}",
+    },
+  }
+  for _, filetype in ipairs({ "c", "cpp", "rust", "asm" }) do
+    dap.configurations[filetype] = gdb
+  end
+end
 for name, sign in pairs(icons.dap) do
   sign = type(sign) == "table" and sign or { sign }
   vim.fn.sign_define("Dap" .. name, {
