@@ -1,0 +1,3 @@
+#!/bin/sh
+# It fetches the schemas of the files, the catalog of schemastore.org first.
+exec allownet yaml-language-server "$@"

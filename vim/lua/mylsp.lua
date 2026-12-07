@@ -198,6 +198,12 @@ do
       bashls = {},
       vimls = {},
       terraformls = {},
+      -- The schema of a file comes from schemastore.org by the name of the
+      -- file, or from a comment in it:
+      -- # yaml-language-server: $schema=<url or path>
+      yamlls = {
+        cmd = { home .. "/.vim/shims/yamlls", "--stdio" },
+      },
       gopls = {
         cmd = { home .. "/.vim/shims/gopls" },
         settings = {
@@ -296,7 +302,11 @@ do
 
   -- The shims are always there, so nvim would start them also where the server
   -- is not installed, and they would fail at every file.
-  for server, program in pairs({ rust_analyzer = 'rust-analyzer', gopls = 'gopls' }) do
+  for server, program in pairs({
+    rust_analyzer = 'rust-analyzer',
+    gopls = 'gopls',
+    yamlls = 'yaml-language-server',
+  }) do
     if vim.fn.executable(program) == 0 then
       opts.servers[server] = nil
     end
